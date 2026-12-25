@@ -1,0 +1,460 @@
+--------------------------------------------------------------------------------
+-- i18n: TR / EN / ES / RU  (ec27_Settings.ini: lang=tr|en|es|ru, charset=ascii|utf8)
+-- Keys in the ini files stay English; only what the overlay displays is translated.
+-- charset=ascii folds accents / Cyrillic to plain Latin (safe for any overlay font).
+-- NOTE: Sider's Lua has no setmetatable/select/pcall -> plain tables only.
+--------------------------------------------------------------------------------
+local LANGS = { "tr", "en", "es", "ru" }
+local lang = "en"
+local charset = "ascii"
+local D   -- display filter (defined below): folds to ASCII when charset=ascii
+
+local STR = {}
+STR.en = {
+    ready = "SYSTEM READY", tabs_help = "NUM1/NUM3 = page",
+    p1 = "GAMEPLAY", p2 = "REFEREE", p3 = "SYSTEM", p4 = "ARCHIVE",
+    ar_na = "EC27 archive engine is off (engine_archive=0 in ec27_Settings.ini)",
+    ar_engine = "ENGINE",
+    ar_auto = "AUTO-SAVE",
+    ar_nobuild = "game build not recognised (archive paused)",
+    ar_career = "CAREER",
+    ar_since = "since",
+    ar_season = "SEASON",
+    ar_last = "LAST SAVE",
+    ar_status = "STATE",
+    ar_none = "none yet - enter a Master League",
+    ar_seasons = "SEASONS",
+    ar_sealed = "sealed",
+    ar_live = "live",
+    ar_complete = "complete",
+    ar_comps = "comps",
+    ar_matches = "matches",
+    ar_c_idle = "ready",
+    ar_c_ok = "saved",
+    ar_c_no_ml = "Master League not active",
+    ar_c_no_date = "date unavailable (open a Master League menu)",
+    ar_c_no_events = "match table not found",
+    ar_c_err_write = "cannot write the archive folder",
+    ar_c_wait_fp = "waiting for the first match days of the season",
+    ar_c_older = "older state ignored (the past stays in the past)",
+    ar_c_sealed = "season is sealed (the past stays in the past)",
+    ar_c_foreign = "world not recognised - nothing is written (safety)",
+    ar_note1 = "Finished seasons are never rewritten (the past stays in the past).",
+    ar_note2 = "Recording starts the day you start; every career gets its own folder.",
+    ar_k1 = "NUM8 scan now | NUM5 auto-save on/off | NUM1/NUM3 page",
+    ar_k2 = "files: content\\world-archive\\careers\\<career>   (index.json lists all careers)",
+    ar_scanned = "ARCHIVE SCAN DONE",
+    active = "ACTIVE", preview = "PREVIEW", realism = "REALISM", referee = "REFEREE", status = "STATUS",
+    on = "ON", off = "OFF",
+    col1 = "TEMPO / BALL / ERRORS / GK / INJURY", col2 = "PHYSICS / STAMINA / AI",
+    help1 = "NUM7/NUM9 profile | NUM8/NUM2 select | NUM4/NUM6 change | * = unsaved",
+    help2 = "ENTER apply + save | NUM0 reload ini | NUM* realism on/off | NUM/ language | NUM. charset",
+    ref_na = "Referee engine not available.",
+    ref_mode = "MODE", ref_match = "THIS MATCH", ref_mood = "LIVE MOOD", ref_swings = "swings",
+    ref_gates = "GATES", ref_foul = "Foul H/A", ref_card = "Card H/A", ref_gates_hint = "lower = stricter, 8..78",
+    ref_engine = "ENGINE", ref_native = "NATIVE JUDGE HOOK ACTIVE", ref_fallback = "FALLBACK - ",
+    ref_saved = "SAVED AS", ref_this_preset = "(this preset)", ref_global = "global default (ec27_Settings.ini)",
+    ref_help1 = "NUM8/NUM2 select | NUM4/NUM6 adjust | NUM5 cycle mode | NUM+ re-roll / swing",
+    ref_help2 = "NUM- reset mode defaults | ENTER save to this preset",
+    sys_engines = "ENGINES", sys_gameplay = "Gameplay", sys_tempo_hook = "tempo hook", sys_speed_patch = "speed patch",
+    ok = "OK", not_found = "NOT FOUND", sys_referee = "Referee", sys_native_active = "native judge hook ACTIVE",
+    sys_fallback = "fallback - ", sys_realism = "Realism", hook_active = "HOOK ACTIVE", hook_inactive = "HOOK INACTIVE",
+    hook_disabled = "disabled (integrity)", unknown_build = "unknown build",
+    sys_files = "FILES", sys_f1 = "modules\\ec27_Profiles.ini  (presets: gameplay, advanced, referee)",
+    sys_f2 = "modules\\ec27_Settings.ini  (active preset, realism, language, default referee)",
+    sys_presets = "PRESETS", sys_loaded = "loaded", sys_active = "active",
+    sys_keys = "KEYS", sys_k1 = "NUM1/NUM3 page | NUM7/NUM9 preset | NUM8/NUM2 select | NUM4/NUM6 value",
+    sys_k2 = "ENTER apply+save | NUM0 reload | NUM* realism | NUM5/NUM+/NUM- referee | NUM/ language",
+    sys_embedded = "EMBEDDED", lang_name = "LANGUAGE", charset_name = "CHARSET",
+    i_apply = "PRESS [ENTER] TO APPLY: ", i_reload = "DATABASE RELOADED", i_saved = "APPLIED & SAVED: ",
+    i_err = "ERROR WRITING INI FILES", i_realism = "REALISM ", i_adjusted = "ADJUSTED: ", i_unsaved = " (UNSAVED)",
+    i_editing = "EDITING...", i_lang = "LANGUAGE: ", i_charset = "CHARSET: ",
+    cs_ascii = "ASCII (safe)", cs_utf8 = "UTF-8 (native letters)",
+    ["m_AUTO"] = "Random match ref (50% Real / 15% Ruthless / 15% Blind / 10% Shaky / 10% Biased)",
+    ["m_REALISTIC"] = "Balanced modern referee (fair fouls & cards)",
+    ["m_RUTHLESS"] = "Card-happy strict referee (every hard tackle = card)",
+    ["m_BLIND"] = "Classic English ref (lets heavy tackles slide)",
+    ["m_HOME_BIAS"] = "Rigged for HOME (blind to home fouls, ruthless on away!)",
+    ["m_AWAY_BIAS"] = "Rigged for AWAY (ruthless on home, blind to away fouls!)",
+    ["m_TIPSY"] = "Shaky ref: loses his nerve now and then, mood wobbles mildly every ~18s",
+    ["m_DRUNK"] = "BAD REF: a truly awful referee, wild live mood swings (Blind -> Red Maniac -> Biased!)",
+    ["m_CUSTOM"] = "Manual fine-tuning for all foul, card & Home/Away gates",
+    -- gameplay parameter names (<= 15 chars)
+    e1 = "Match Tempo", e11 = "Ball Frict", e12 = "Ball Bounce", e2 = "1st Touch Err", e6 = "Pl. Pass Err",
+    e7 = "CPU Pass Err", e8 = "Pl. Shot Err", e9 = "CPU Shot Err", e10 = "Shot Power", e13 = "GK Reaction",
+    e21 = "Injury Prob", DfTackleAccuracy = "ADV: Tackl Acc", DfAggression = "ADV: Aggress",
+    ObSupportDistance = "ADV: Supp Dist", e3 = "Pl. Inertia", e4 = "Phys Contact", e5 = "Shield Stren",
+    e22 = "Sprint Touch", e23 = "Dribble Frict", e14 = "Stamina Loss", e15 = "Dash Stamina", e16 = "CPU Pressing",
+    e17 = "Def Line Hght", e18 = "AI React Time", e19 = "AI Skills", DfSurround = "ADV: Surround",
+    ObDribbleFocus = "ADV: Drib Foc", ObSkillUseRate = "ADV: Skill Use",
+    -- referee parameter labels (<= 22 chars)
+    foul_thresh = "Foul Threshold", yellow_prob = "Yellow Card Prob", red_prob = "Red Card Prob",
+    foul_severity = "Foul Severity Mult", h40 = "Home Foul Gate (40)", a40 = "Away Foul Gate (40)",
+    h60 = "Home Card Gate (60)", a60 = "Away Card Gate (60)", drunk_interval = "Bad Ref Swing (sec)",
+}
+
+STR.tr = {
+    ready = "SISTEM HAZIR", tabs_help = "NUM1/NUM3 = sayfa",
+    p1 = "OYUN", p2 = "HAKEM", p3 = "SISTEM", p4 = "ARSIV",
+    ar_na = "EC27 arsiv motoru kapali (ec27_Settings.ini: engine_archive=0)",
+    ar_engine = "MOTOR",
+    ar_auto = "OTO-KAYIT",
+    ar_nobuild = "oyun surumu taninmadi (arsiv duraklatildi)",
+    ar_career = "KARIYER",
+    ar_since = "basi",
+    ar_season = "SEZON",
+    ar_last = "SON KAYIT",
+    ar_status = "DURUM",
+    ar_none = "henuz yok - bir Master Lig'e gir",
+    ar_seasons = "SEZONLAR",
+    ar_sealed = "muhurlu",
+    ar_live = "canli",
+    ar_complete = "tamam",
+    ar_comps = "lig/kupa",
+    ar_matches = "mac",
+    ar_c_idle = "hazir",
+    ar_c_ok = "kaydedildi",
+    ar_c_no_ml = "Master Lig aktif degil",
+    ar_c_no_date = "tarih okunamadi (Master Lig menusunu ac)",
+    ar_c_no_events = "mac tablosu bulunamadi",
+    ar_c_err_write = "arsiv klasorune yazilamadi",
+    ar_c_wait_fp = "sezonun ilk mac gunleri bekleniyor",
+    ar_c_older = "eski durum yok sayildi (gecmis gecmiste kalir)",
+    ar_c_sealed = "sezon muhurlu (gecmis gecmiste kalir)",
+    ar_c_foreign = "dunya taninmadi - guvenlik icin yazilmadi",
+    ar_note1 = "Biten sezonlar yeniden yazilmaz (gecmis gecmiste kalir).",
+    ar_note2 = "Kayit basladigin gunden tutulur; her kariyerin kendi klasoru var.",
+    ar_k1 = "NUM8 simdi tara | NUM5 oto-kayit ac/kapa | NUM1/NUM3 sayfa",
+    ar_k2 = "dosyalar: content\\world-archive\\careers\\<kariyer>   (index.json tum kariyerleri listeler)",
+    ar_scanned = "ARSIV TARAMASI BITTI",
+    active = "AKTIF", preview = "ONIZLEME", realism = "GERCEKCILIK", referee = "HAKEM", status = "DURUM",
+    on = "ACIK", off = "KAPALI",
+    col1 = "TEMPO / TOP / HATALAR / KALECI / SAKATLIK", col2 = "FIZIK / KONDISYON / YZ",
+    help1 = "NUM7/NUM9 profil | NUM8/NUM2 sec | NUM4/NUM6 degistir | * = kaydedilmedi",
+    help2 = "ENTER uygula + kaydet | NUM0 ini yenile | NUM* gerçekçilik | NUM/ dil | NUM. karakter",
+    ref_na = "Hakem motoru kullanilamiyor.",
+    ref_mode = "MOD", ref_match = "BU MAC", ref_mood = "ANLIK RUH HALI", ref_swings = "degisim",
+    ref_gates = "ESIKLER", ref_foul = "Faul E/D", ref_card = "Kart E/D", ref_gates_hint = "dusuk = daha siki, 8..78",
+    ref_engine = "MOTOR", ref_native = "YEREL HAKEM KANCASI AKTIF", ref_fallback = "YEDEK MOD - ",
+    ref_saved = "KAYIT YERI", ref_this_preset = "(bu on ayar)", ref_global = "genel varsayilan (ec27_Settings.ini)",
+    ref_help1 = "NUM8/NUM2 sec | NUM4/NUM6 ayarla | NUM5 mod degistir | NUM+ yeniden zar / dalgalanma",
+    ref_help2 = "NUM- mod varsayilanlari | ENTER bu on ayara kaydet",
+    sys_engines = "MOTORLAR", sys_gameplay = "Oyun", sys_tempo_hook = "tempo kancasi", sys_speed_patch = "hiz yamasi",
+    ok = "TAMAM", not_found = "BULUNAMADI", sys_referee = "Hakem", sys_native_active = "yerel hakem kancasi AKTIF",
+    sys_fallback = "yedek mod - ", sys_realism = "Gercekcilik", hook_active = "KANCA AKTIF", hook_inactive = "KANCA PASIF",
+    hook_disabled = "devre disi (butunluk)", unknown_build = "bilinmeyen surum",
+    sys_files = "DOSYALAR", sys_f1 = "modules\\ec27_Profiles.ini  (on ayarlar: oyun, gelismis, hakem)",
+    sys_f2 = "modules\\ec27_Settings.ini  (aktif on ayar, gercekcilik, dil, varsayilan hakem)",
+    sys_presets = "ON AYARLAR", sys_loaded = "yuklu", sys_active = "aktif",
+    sys_keys = "TUSLAR", sys_k1 = "NUM1/NUM3 sayfa | NUM7/NUM9 on ayar | NUM8/NUM2 sec | NUM4/NUM6 deger",
+    sys_k2 = "ENTER uygula+kaydet | NUM0 yenile | NUM* gercekcilik | NUM5/NUM+/NUM- hakem | NUM/ dil",
+    sys_embedded = "GOMULU", lang_name = "DIL", charset_name = "KARAKTER",
+    i_apply = "UYGULAMAK ICIN [ENTER]: ", i_reload = "VERITABANI YENILENDI", i_saved = "UYGULANDI VE KAYDEDILDI: ",
+    i_err = "INI DOSYALARI YAZILAMADI", i_realism = "GERCEKCILIK ", i_adjusted = "AYARLANDI: ", i_unsaved = " (KAYDEDILMEDI)",
+    i_editing = "DUZENLENIYOR...", i_lang = "DIL: ", i_charset = "KARAKTER: ",
+    cs_ascii = "ASCII (guvenli)", cs_utf8 = "UTF-8 (Turkce harfler)",
+    ["m_AUTO"] = "Rastgele mac hakemi (%50 Gercekci / %15 Acimasiz / %15 Kor / %10 Kararsiz / %10 Taraf tutan)",
+    ["m_REALISTIC"] = "Dengeli modern hakem (adil faul ve kartlar)",
+    ["m_RUTHLESS"] = "Kart seven siki hakem (her sert mudahale = kart)",
+    ["m_BLIND"] = "Klasik Ingiliz hakemi (sert mudahaleleri gecirir)",
+    ["m_HOME_BIAS"] = "EV SAHIBI lehine (ic saha faullerini gormez, deplasmana acimasiz!)",
+    ["m_AWAY_BIAS"] = "DEPLASMAN lehine (ev sahibine acimasiz, deplasman faullerini gormez!)",
+    ["m_TIPSY"] = "Kararsiz hakem: arada elleri titrer, ruh hali ~18 sn'de bir hafifce dalgalanir",
+    ["m_DRUNK"] = "KOTU HAKEM: tam bir felaket, ani ruh hali degisimleri (Kor -> Kirmizi Manyak -> Taraftar!)",
+    ["m_CUSTOM"] = "Tum faul, kart ve Ev/Deplasman esikleri icin elle ince ayar",
+    e1 = "Mac Temposu", e11 = "Top Surtunme", e12 = "Top Siçrama", e2 = "Ilk Dokunus Hata", e6 = "Oy. Pas Hata",
+    e7 = "CPU Pas Hata", e8 = "Oy. Sut Hata", e9 = "CPU Sut Hata", e10 = "Sut Gucu", e13 = "Kaleci Refleks",
+    e21 = "Sakatlik Orani", DfTackleAccuracy = "GLS: Mudahale", DfAggression = "GLS: Agresiflik",
+    ObSupportDistance = "GLS: Destek Mes", e3 = "Oyuncu Atalet", e4 = "Fiziksel Temas", e5 = "Top Koruma",
+    e22 = "Kosu Dokunus", e23 = "Dripling Surt.", e14 = "Kondisyon Kaybi", e15 = "Sprint Kondis.", e16 = "CPU Pres",
+    e17 = "Defans Hatti", e18 = "YZ Tepki Suresi", e19 = "YZ Beceri", DfSurround = "GLS: Cevreleme",
+    ObDribbleFocus = "GLS: Dripling Odak", ObSkillUseRate = "GLS: Beceri Kullanim",
+    foul_thresh = "Faul Esigi", yellow_prob = "Sari Kart Olasiligi", red_prob = "Kirmizi Kart Olasiligi",
+    foul_severity = "Faul Siddet Carpani", h40 = "Ev Faul Esigi (40)", a40 = "Dep. Faul Esigi (40)",
+    h60 = "Ev Kart Esigi (60)", a60 = "Dep. Kart Esigi (60)", drunk_interval = "Kotu Hakem Dalga (sn)",
+}
+
+STR.es = {
+    ready = "SISTEMA LISTO", tabs_help = "NUM1/NUM3 = pagina",
+    p1 = "JUEGO", p2 = "ARBITRO", p3 = "SISTEMA", p4 = "ARCHIVO",
+    ar_na = "El motor de archivo EC27 esta desactivado (engine_archive=0 en ec27_Settings.ini)",
+    ar_engine = "MOTOR",
+    ar_auto = "AUTOGUARDADO",
+    ar_nobuild = "version del juego no reconocida (archivo en pausa)",
+    ar_career = "CARRERA",
+    ar_since = "desde",
+    ar_season = "TEMPORADA",
+    ar_last = "GUARDADO",
+    ar_status = "ESTADO",
+    ar_none = "aun nada - entra en una Master League",
+    ar_seasons = "TEMPORADAS",
+    ar_sealed = "sellada",
+    ar_live = "en curso",
+    ar_complete = "completa",
+    ar_comps = "comp.",
+    ar_matches = "partidos",
+    ar_c_idle = "listo",
+    ar_c_ok = "guardado",
+    ar_c_no_ml = "Master League no activa",
+    ar_c_no_date = "fecha no disponible (abre un menu de Master League)",
+    ar_c_no_events = "tabla de partidos no encontrada",
+    ar_c_err_write = "no se puede escribir en la carpeta del archivo",
+    ar_c_wait_fp = "esperando los primeros dias de partidos de la temporada",
+    ar_c_older = "estado antiguo ignorado (el pasado queda en el pasado)",
+    ar_c_sealed = "temporada sellada (el pasado queda en el pasado)",
+    ar_c_foreign = "mundo no reconocido - no se escribe nada (seguridad)",
+    ar_note1 = "Las temporadas terminadas no se reescriben (el pasado queda en el pasado).",
+    ar_note2 = "El registro empieza el dia que empiezas; cada carrera tiene su carpeta.",
+    ar_k1 = "NUM8 escanear ya | NUM5 autoguardado on/off | NUM1/NUM3 pagina",
+    ar_k2 = "archivos: content\\world-archive\\careers\\<carrera>   (index.json lista todas las carreras)",
+    ar_scanned = "ESCANEO DEL ARCHIVO LISTO",
+    active = "ACTIVO", preview = "VISTA PREVIA", realism = "REALISMO", referee = "ARBITRO", status = "ESTADO",
+    on = "SI", off = "NO",
+    col1 = "RITMO / BALON / ERRORES / PORTERO / LESIONES", col2 = "FISICA / RESISTENCIA / IA",
+    help1 = "NUM7/NUM9 perfil | NUM8/NUM2 elegir | NUM4/NUM6 cambiar | * = sin guardar",
+    help2 = "ENTER aplicar + guardar | NUM0 recargar ini | NUM* realismo | NUM/ idioma | NUM. caracteres",
+    ref_na = "Motor de arbitro no disponible.",
+    ref_mode = "MODO", ref_match = "ESTE PARTIDO", ref_mood = "HUMOR ACTUAL", ref_swings = "cambios",
+    ref_gates = "UMBRALES", ref_foul = "Falta L/V", ref_card = "Tarjeta L/V", ref_gates_hint = "menor = mas estricto, 8..78",
+    ref_engine = "MOTOR", ref_native = "GANCHO NATIVO DEL ARBITRO ACTIVO", ref_fallback = "RESPALDO - ",
+    ref_saved = "GUARDADO EN", ref_this_preset = "(este perfil)", ref_global = "valor global (ec27_Settings.ini)",
+    ref_help1 = "NUM8/NUM2 elegir | NUM4/NUM6 ajustar | NUM5 cambiar modo | NUM+ nuevo sorteo / vaiven",
+    ref_help2 = "NUM- valores del modo | ENTER guardar en este perfil",
+    sys_engines = "MOTORES", sys_gameplay = "Juego", sys_tempo_hook = "gancho de ritmo", sys_speed_patch = "parche de velocidad",
+    ok = "OK", not_found = "NO ENCONTRADO", sys_referee = "Arbitro", sys_native_active = "gancho nativo ACTIVO",
+    sys_fallback = "respaldo - ", sys_realism = "Realismo", hook_active = "GANCHO ACTIVO", hook_inactive = "GANCHO INACTIVO",
+    hook_disabled = "desactivado (integridad)", unknown_build = "version desconocida",
+    sys_files = "ARCHIVOS", sys_f1 = "modules\\ec27_Profiles.ini  (perfiles: juego, avanzado, arbitro)",
+    sys_f2 = "modules\\ec27_Settings.ini  (perfil activo, realismo, idioma, arbitro por defecto)",
+    sys_presets = "PERFILES", sys_loaded = "cargados", sys_active = "activo",
+    sys_keys = "TECLAS", sys_k1 = "NUM1/NUM3 pagina | NUM7/NUM9 perfil | NUM8/NUM2 elegir | NUM4/NUM6 valor",
+    sys_k2 = "ENTER aplicar+guardar | NUM0 recargar | NUM* realismo | NUM5/NUM+/NUM- arbitro | NUM/ idioma",
+    sys_embedded = "INTEGRADO", lang_name = "IDIOMA", charset_name = "CARACTERES",
+    i_apply = "PULSA [ENTER] PARA APLICAR: ", i_reload = "BASE DE DATOS RECARGADA", i_saved = "APLICADO Y GUARDADO: ",
+    i_err = "ERROR AL ESCRIBIR LOS INI", i_realism = "REALISMO ", i_adjusted = "AJUSTADO: ", i_unsaved = " (SIN GUARDAR)",
+    i_editing = "EDITANDO...", i_lang = "IDIOMA: ", i_charset = "CARACTERES: ",
+    cs_ascii = "ASCII (seguro)", cs_utf8 = "UTF-8 (letras nativas)",
+    ["m_AUTO"] = "Arbitro aleatorio por partido (50% Realista / 15% Implacable / 15% Ciego / 10% Dudoso / 10% Parcial)",
+    ["m_REALISTIC"] = "Arbitro moderno equilibrado (faltas y tarjetas justas)",
+    ["m_RUTHLESS"] = "Arbitro estricto amigo de las tarjetas (cada entrada fuerte = tarjeta)",
+    ["m_BLIND"] = "Arbitro ingles clasico (deja pasar las entradas duras)",
+    ["m_HOME_BIAS"] = "Amanado para el LOCAL (no ve sus faltas, implacable con el visitante!)",
+    ["m_AWAY_BIAS"] = "Amanado para el VISITANTE (implacable con el local, no ve sus faltas!)",
+    ["m_TIPSY"] = "Arbitro dudoso: pierde el pulso a ratos, el humor oscila suavemente cada ~18 s",
+    ["m_DRUNK"] = "ARBITRO PESIMO: un desastre, cambios de humor salvajes (Ciego -> Maniaco de rojas -> Parcial!)",
+    ["m_CUSTOM"] = "Ajuste manual de todos los umbrales de falta, tarjeta y Local/Visitante",
+    e1 = "Ritmo partido", e11 = "Friccion balon", e12 = "Bote balon", e2 = "Error control", e6 = "Error pase jug.",
+    e7 = "Error pase CPU", e8 = "Error tiro jug.", e9 = "Error tiro CPU", e10 = "Potencia tiro", e13 = "Reflejos POR",
+    e21 = "Prob. lesion", DfTackleAccuracy = "AVZ: Entrada", DfAggression = "AVZ: Agresiv.",
+    ObSupportDistance = "AVZ: Dist. apoyo", e3 = "Inercia jugador", e4 = "Contacto fisico", e5 = "Proteccion balon",
+    e22 = "Toque sprint", e23 = "Friccion regate", e14 = "Perdida resist.", e15 = "Resist. sprint", e16 = "Presion CPU",
+    e17 = "Linea defensiva", e18 = "Reaccion IA", e19 = "Habilidad IA", DfSurround = "AVZ: Cerco",
+    ObDribbleFocus = "AVZ: Foco regate", ObSkillUseRate = "AVZ: Uso habil.",
+    foul_thresh = "Umbral de falta", yellow_prob = "Prob. amarilla", red_prob = "Prob. roja",
+    foul_severity = "Mult. severidad", h40 = "Umbral falta Loc (40)", a40 = "Umbral falta Vis (40)",
+    h60 = "Umbral tarj. Loc (60)", a60 = "Umbral tarj. Vis (60)", drunk_interval = "Vaiven arbitro malo (s)",
+}
+
+STR.ru = {
+    ready = "СИСТЕМА ГОТОВА", tabs_help = "NUM1/NUM3 = страница",
+    p1 = "ИГРА", p2 = "СУДЬЯ", p3 = "СИСТЕМА", p4 = "АРХИВ",
+    ar_na = "Движок архива EC27 выключен (engine_archive=0 в ec27_Settings.ini)",
+    ar_engine = "ДВИЖОК",
+    ar_auto = "АВТОСОХР.",
+    ar_nobuild = "версия игры не распознана (архив на паузе)",
+    ar_career = "КАРЬЕРА",
+    ar_since = "с",
+    ar_season = "СЕЗОН",
+    ar_last = "ПОСЛ. СОХР.",
+    ar_status = "СОСТОЯНИЕ",
+    ar_none = "пока нет - зайди в Мастер-лигу",
+    ar_seasons = "СЕЗОНЫ",
+    ar_sealed = "закрыт",
+    ar_live = "идет",
+    ar_complete = "завершен",
+    ar_comps = "турн.",
+    ar_matches = "матчей",
+    ar_c_idle = "готово",
+    ar_c_ok = "сохранено",
+    ar_c_no_ml = "Мастер-лига не активна",
+    ar_c_no_date = "дата недоступна (открой меню Мастер-лиги)",
+    ar_c_no_events = "таблица матчей не найдена",
+    ar_c_err_write = "нельзя записать в папку архива",
+    ar_c_wait_fp = "ждем первые игровые дни сезона",
+    ar_c_older = "старое состояние пропущено (прошлое остается в прошлом)",
+    ar_c_sealed = "сезон закрыт (прошлое остается в прошлом)",
+    ar_c_foreign = "мир не распознан - ничего не записывается (безопасность)",
+    ar_note1 = "Завершенные сезоны не перезаписываются (прошлое остается в прошлом).",
+    ar_note2 = "Запись идет с дня старта; у каждой карьеры своя папка.",
+    ar_k1 = "NUM8 сканировать | NUM5 автосохранение вкл/выкл | NUM1/NUM3 страница",
+    ar_k2 = "файлы: content\\world-archive\\careers\\<карьера>   (index.json - список карьер)",
+    ar_scanned = "СКАН АРХИВА ЗАВЕРШЕН",
+    active = "АКТИВНЫЙ", preview = "ПРОСМОТР", realism = "РЕАЛИЗМ", referee = "СУДЬЯ", status = "СТАТУС",
+    on = "ВКЛ", off = "ВЫКЛ",
+    col1 = "ТЕМП / МЯЧ / ОШИБКИ / ВРАТАРЬ / ТРАВМЫ", col2 = "ФИЗИКА / ВЫНОСЛИВОСТЬ / ИИ",
+    help1 = "NUM7/NUM9 профиль | NUM8/NUM2 выбор | NUM4/NUM6 изменить | * = не сохранено",
+    help2 = "ENTER применить + сохранить | NUM0 перечитать ini | NUM* реализм | NUM/ язык | NUM. символы",
+    ref_na = "Модуль судьи недоступен.",
+    ref_mode = "РЕЖИМ", ref_match = "ЭТОТ МАТЧ", ref_mood = "НАСТРОЕНИЕ", ref_swings = "перепады",
+    ref_gates = "ПОРОГИ", ref_foul = "Фол Д/Г", ref_card = "Карт. Д/Г", ref_gates_hint = "меньше = строже, 8..78",
+    ref_engine = "ДВИЖОК", ref_native = "НАТИВНЫЙ ХУК СУДЬИ АКТИВЕН", ref_fallback = "РЕЗЕРВ - ",
+    ref_saved = "СОХРАНЕНО В", ref_this_preset = "(этот профиль)", ref_global = "общий по умолчанию (ec27_Settings.ini)",
+    ref_help1 = "NUM8/NUM2 выбор | NUM4/NUM6 правка | NUM5 режим | NUM+ новый бросок / перепад",
+    ref_help2 = "NUM- сброс режима | ENTER сохранить в этот профиль",
+    sys_engines = "ДВИЖКИ", sys_gameplay = "Игра", sys_tempo_hook = "хук темпа", sys_speed_patch = "патч скорости",
+    ok = "ОК", not_found = "НЕ НАЙДЕН", sys_referee = "Судья", sys_native_active = "нативный хук АКТИВЕН",
+    sys_fallback = "резерв - ", sys_realism = "Реализм", hook_active = "ХУК АКТИВЕН", hook_inactive = "ХУК НЕАКТИВЕН",
+    hook_disabled = "отключен (целостность)", unknown_build = "неизвестная сборка",
+    sys_files = "ФАЙЛЫ", sys_f1 = "modules\\ec27_Profiles.ini  (профили: игра, расширенные, судья)",
+    sys_f2 = "modules\\ec27_Settings.ini  (активный профиль, реализм, язык, судья по умолчанию)",
+    sys_presets = "ПРОФИЛИ", sys_loaded = "загружено", sys_active = "активный",
+    sys_keys = "КЛАВИШИ", sys_k1 = "NUM1/NUM3 страница | NUM7/NUM9 профиль | NUM8/NUM2 выбор | NUM4/NUM6 значение",
+    sys_k2 = "ENTER применить+сохранить | NUM0 перечитать | NUM* реализм | NUM5/NUM+/NUM- судья | NUM/ язык",
+    sys_embedded = "ВСТРОЕНО", lang_name = "ЯЗЫК", charset_name = "СИМВОЛЫ",
+    i_apply = "НАЖМИТЕ [ENTER] ЧТОБЫ ПРИМЕНИТЬ: ", i_reload = "БАЗА ПЕРЕЗАГРУЖЕНА", i_saved = "ПРИМЕНЕНО И СОХРАНЕНО: ",
+    i_err = "ОШИБКА ЗАПИСИ INI", i_realism = "РЕАЛИЗМ ", i_adjusted = "ИЗМЕНЕНО: ", i_unsaved = " (НЕ СОХРАНЕНО)",
+    i_editing = "РЕДАКТИРОВАНИЕ...", i_lang = "ЯЗЫК: ", i_charset = "СИМВОЛЫ: ",
+    cs_ascii = "ASCII (безопасно)", cs_utf8 = "UTF-8 (родные буквы)",
+    ["m_AUTO"] = "Случайный судья на матч (50% Реалист / 15% Беспощадный / 15% Слепой / 10% Неуверенный / 10% Пристрастный)",
+    ["m_REALISTIC"] = "Сбалансированный современный судья (честные фолы и карточки)",
+    ["m_RUTHLESS"] = "Строгий любитель карточек (каждый жесткий подкат = карточка)",
+    ["m_BLIND"] = "Классический английский судья (пропускает жесткие подкаты)",
+    ["m_HOME_BIAS"] = "В пользу ХОЗЯЕВ (не видит фолы хозяев, беспощаден к гостям!)",
+    ["m_AWAY_BIAS"] = "В пользу ГОСТЕЙ (беспощаден к хозяевам, не видит фолы гостей!)",
+    ["m_TIPSY"] = "Неуверенный судья: теряет хватку, настроение слабо колеблется каждые ~18 с",
+    ["m_DRUNK"] = "ПЛОХОЙ СУДЬЯ: ужасный арбитр, дикие перепады настроения (Слепой -> Красный маньяк -> Пристрастный!)",
+    ["m_CUSTOM"] = "Ручная тонкая настройка порогов фолов, карточек и Дом/Гости",
+    e1 = "Темп матча", e11 = "Трение мяча", e12 = "Отскок мяча", e2 = "Ошибка приема", e6 = "Ошибка паса",
+    e7 = "Ошибка паса ИИ", e8 = "Ошибка удара", e9 = "Ошибка удара ИИ", e10 = "Сила удара", e13 = "Реакция вратаря",
+    e21 = "Вер. травмы", DfTackleAccuracy = "ДОП: Отбор", DfAggression = "ДОП: Агрессия",
+    ObSupportDistance = "ДОП: Дист. опоры", e3 = "Инерция игрока", e4 = "Контакт", e5 = "Прикрытие мяча",
+    e22 = "Касание в спринте", e23 = "Трение дриблинга", e14 = "Потеря сил", e15 = "Сил на рывок", e16 = "Прессинг ИИ",
+    e17 = "Линия защиты", e18 = "Реакция ИИ", e19 = "Навыки ИИ", DfSurround = "ДОП: Окружение",
+    ObDribbleFocus = "ДОП: Фокус дриб.", ObSkillUseRate = "ДОП: Частота финтов",
+    foul_thresh = "Порог фола", yellow_prob = "Вер. желтой", red_prob = "Вер. красной",
+    foul_severity = "Множитель строгости", h40 = "Порог фола Хоз (40)", a40 = "Порог фола Гост (40)",
+    h60 = "Порог карт. Хоз (60)", a60 = "Порог карт. Гост (60)", drunk_interval = "Перепад плохого (с)",
+}
+
+-- moods produced by the referee engine (English source strings)
+local MOOD_TR = {
+    ["BLACKOUT BLIND (Sees Nothing!)"] = { tr = "TAM KOR (Hicbir sey gormuyor!)", es = "CIEGO TOTAL (No ve nada!)", ru = "ПОЛНОСТЬЮ СЛЕП (Ничего не видит!)" },
+    ["RED CARD MANIAC (Furious!)"] = { tr = "KIRMIZI KART MANYAGI (Ofkeli!)", es = "MANIACO DE ROJAS (Furioso!)", ru = "МАНЬЯК КРАСНЫХ (В ярости!)" },
+    ["DRUNK HOME FAN (Loves Home!)"] = { en = "HOME FAN IN A BLACK (Loves Home!)", tr = "EV TARAFTARI HAKEM (Ev sahibini kayiriyor!)", es = "HINCHA DEL LOCAL (Favorece al local!)", ru = "БОЛЕЛЬЩИК ХОЗЯЕВ (Тянет за хозяев!)" },
+    ["DRUNK AWAY FAN (Loves Away!)"] = { en = "AWAY FAN IN A BLACK (Loves Away!)", tr = "DEPLASMAN TARAFTARI HAKEM (Konugu kayiriyor!)", es = "HINCHA DEL VISITANTE (Favorece al visitante!)", ru = "БОЛЕЛЬЩИК ГОСТЕЙ (Тянет за гостей!)" },
+    ["DOUBLE VISION (Random Chaos)"] = { en = "LOST THE PLOT (Random Chaos)", tr = "ISLERI KARISTIRDI (Rastgele kaos)", es = "PERDIO EL HILO (Caos aleatorio)", ru = "ПОТЕРЯЛ НИТЬ (Случайный хаос)" },
+    ["Normal"] = { tr = "Normal", es = "Normal", ru = "Нормальный" },
+    ["Tipsy: Missed Whistle"] = { en = "Shaky: Missed Whistle", tr = "Kararsiz: Duduk kacti", es = "Dudoso: Silbato perdido", ru = "Неуверенный: Пропустил свисток" },
+    ["Tipsy: Overreacting!"] = { en = "Shaky: Overreacting!", tr = "Kararsiz: Abartiyor!", es = "Dudoso: Exagera!", ru = "Неуверенный: Перебарщивает!" },
+    ["Tipsy: Confused Bias"] = { en = "Shaky: Confused Bias", tr = "Kararsiz: Sasirmis taraf", es = "Dudoso: Sesgo confuso", ru = "Неуверенный: Путает стороны" },
+    ["Tipsy: Almost Sober"] = { en = "Shaky: Almost Back to Normal", tr = "Kararsiz: Neredeyse toparladi", es = "Dudoso: Casi recuperado", ru = "Неуверенный: Почти пришел в себя" },
+    ["Manual Custom Gates"] = { tr = "Elle ozel esikler", es = "Umbrales manuales", ru = "Ручные пороги" },
+    ["Balanced Match Control"] = { tr = "Dengeli mac kontrolu", es = "Control equilibrado", ru = "Сбалансированный контроль" },
+    ["Zero Tolerance (Strict)"] = { tr = "Sifir tolerans (Siki)", es = "Tolerancia cero (Estricto)", ru = "Ноль терпимости (Строгий)" },
+    ["Play On (Very Lenient)"] = { tr = "Oyun devam (Cok toleransli)", es = "Siga el juego (Muy permisivo)", ru = "Играть дальше (Очень мягкий)" },
+}
+
+
+-- display names of referee modes (ini keys stay AUTO/REALISTIC/.../DRUNK for compatibility)
+local MODE_NAME = {
+    en = { AUTO = "AUTO", REALISTIC = "REALISTIC", RUTHLESS = "RUTHLESS", BLIND = "BLIND", HOME_BIAS = "HOME BIAS", AWAY_BIAS = "AWAY BIAS", TIPSY = "SHAKY REF", DRUNK = "BAD REF", CUSTOM = "CUSTOM" },
+    tr = { AUTO = "OTOMATIK", REALISTIC = "GERCEKCI", RUTHLESS = "ACIMASIZ", BLIND = "KOR", HOME_BIAS = "EV LEHINE", AWAY_BIAS = "DEP. LEHINE", TIPSY = "KARARSIZ HAKEM", DRUNK = "KOTU HAKEM", CUSTOM = "OZEL" },
+    es = { AUTO = "AUTO", REALISTIC = "REALISTA", RUTHLESS = "IMPLACABLE", BLIND = "CIEGO", HOME_BIAS = "PRO LOCAL", AWAY_BIAS = "PRO VISITA", TIPSY = "ARBITRO DUDOSO", DRUNK = "ARBITRO PESIMO", CUSTOM = "PERSONAL." },
+    ru = { AUTO = "АВТО", REALISTIC = "РЕАЛИСТ", RUTHLESS = "БЕСПОЩАДНЫЙ", BLIND = "СЛЕПОЙ", HOME_BIAS = "ЗА ХОЗЯЕВ", AWAY_BIAS = "ЗА ГОСТЕЙ", TIPSY = "НЕУВЕРЕННЫЙ СУДЬЯ", DRUNK = "ПЛОХОЙ СУДЬЯ", CUSTOM = "СВОЙ" },
+}
+
+local function T(k)
+    local t = STR[lang] or STR.en
+    return D(t[k] or STR.en[k] or k)
+end
+
+local function mode_name(mode)
+    local t = MODE_NAME[lang] or MODE_NAME.en
+    return D(t[mode] or mode)
+end
+
+local function mood_t(s)
+    local e = MOOD_TR[s]
+    if e and e[lang] then return D(e[lang]) end
+    if lang == "en" and e and e.en then return D(e.en) end
+    return s
+end
+
+-- translate the referee engine's English status line (S.info)
+local function ref_info_t(s)
+    s = tostring(s or "")
+    local function names(x)
+        return (x:gsub("[A-Z_]+", function(w) if MODE_NAME.en[w] then return mode_name(w) end end))
+    end
+    if lang == "en" then return names(s) end
+    local pre = {
+        { "MODE -> ", { tr = "MOD -> ", es = "MODO -> ", ru = "РЕЖИМ -> " } },
+        { "MOOD SWING -> ", { tr = "RUH HALI -> ", es = "CAMBIO DE HUMOR -> ", ru = "ПЕРЕПАД -> " } },
+        { "RE-ROLLED -> ", { tr = "YENIDEN ZAR -> ", es = "NUEVO SORTEO -> ", ru = "НОВЫЙ БРОСОК -> " } },
+        { "EDITED ", { tr = "DUZENLENDI ", es = "EDITADO ", ru = "ИЗМЕНЕНО " } },
+        { "FALLBACK: ", { tr = "YEDEK MOD: ", es = "RESPALDO: ", ru = "РЕЗЕРВ: " } },
+    }
+    for i = 1, #pre do
+        local p = pre[i][1]
+        if s:sub(1, #p) == p then return D(pre[i][2][lang]) .. names(s:sub(#p + 1)) end
+    end
+    local whole = {
+        ["DEFAULTS RESTORED"] = { tr = "VARSAYILANLAR GERI YUKLENDI", es = "VALORES RESTAURADOS", ru = "ЗНАЧЕНИЯ ВОССТАНОВЛЕНЫ" },
+        ["SAVED TO fl27_referee.ini"] = { tr = "KAYDEDILDI", es = "GUARDADO", ru = "СОХРАНЕНО" },
+        ["ERROR SAVING INI"] = { tr = "INI KAYIT HATASI", es = "ERROR AL GUARDAR INI", ru = "ОШИБКА ЗАПИСИ INI" },
+        ["NATIVE READY"] = { tr = "YEREL KANCA HAZIR", es = "GANCHO NATIVO LISTO", ru = "НАТИВНЫЙ ХУК ГОТОВ" },
+    }
+    if whole[s] then return D(whole[s][lang]) end
+    return s
+end
+
+--------------------------------------------------------------------------------
+-- UTF-8 helpers (display width = characters, not bytes) + ASCII folding
+--------------------------------------------------------------------------------
+local function ulen(s)
+    local t = tostring(s):gsub("[\128-\191]", "")
+    return #t
+end
+
+local function upad(s, w)
+    s = tostring(s)
+    local n = ulen(s)
+    if n == w then return s end
+    if n < w then return s .. string.rep(" ", w - n) end
+    local out, c = {}, 0
+    for ch in s:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+        c = c + 1
+        if c > w then break end
+        out[c] = ch
+    end
+    return table.concat(out)
+end
+
+local FOLD = {
+    ["ç"] = "c", ["Ç"] = "C", ["ş"] = "s", ["Ş"] = "S", ["ğ"] = "g", ["Ğ"] = "G", ["ı"] = "i", ["İ"] = "I",
+    ["ö"] = "o", ["Ö"] = "O", ["ü"] = "u", ["Ü"] = "U",
+    ["á"] = "a", ["é"] = "e", ["í"] = "i", ["ó"] = "o", ["ú"] = "u", ["ñ"] = "n", ["Á"] = "A", ["É"] = "E",
+    ["Í"] = "I", ["Ó"] = "O", ["Ú"] = "U", ["Ñ"] = "N", ["¿"] = "?", ["¡"] = "!",
+    ["А"] = "A", ["Б"] = "B", ["В"] = "V", ["Г"] = "G", ["Д"] = "D", ["Е"] = "E", ["Ё"] = "E", ["Ж"] = "ZH",
+    ["З"] = "Z", ["И"] = "I", ["Й"] = "Y", ["К"] = "K", ["Л"] = "L", ["М"] = "M", ["Н"] = "N", ["О"] = "O",
+    ["П"] = "P", ["Р"] = "R", ["С"] = "S", ["Т"] = "T", ["У"] = "U", ["Ф"] = "F", ["Х"] = "KH", ["Ц"] = "TS",
+    ["Ч"] = "CH", ["Ш"] = "SH", ["Щ"] = "SCH", ["Ъ"] = "", ["Ы"] = "Y", ["Ь"] = "", ["Э"] = "E", ["Ю"] = "YU", ["Я"] = "YA",
+    ["а"] = "a", ["б"] = "b", ["в"] = "v", ["г"] = "g", ["д"] = "d", ["е"] = "e", ["ё"] = "e", ["ж"] = "zh",
+    ["з"] = "z", ["и"] = "i", ["й"] = "y", ["к"] = "k", ["л"] = "l", ["м"] = "m", ["н"] = "n", ["о"] = "o",
+    ["п"] = "p", ["р"] = "r", ["с"] = "s", ["т"] = "t", ["у"] = "u", ["ф"] = "f", ["х"] = "kh", ["ц"] = "ts",
+    ["ч"] = "ch", ["ш"] = "sh", ["щ"] = "sch", ["ъ"] = "", ["ы"] = "y", ["ь"] = "", ["э"] = "e", ["ю"] = "yu", ["я"] = "ya",
+}
+local function fold(s)
+    return (s:gsub("[\194-\244][\128-\191]*", function(ch) return FOLD[ch] or "?" end))
+end
+
+D = function(s)
+    s = tostring(s)
+    if charset == "ascii" then return fold(s) end
+    return s
+end
+
+local function valid_lang(l)
+    for i = 1, #LANGS do if LANGS[i] == l then return true end end
+    return false
+end

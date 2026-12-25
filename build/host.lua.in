@@ -1,0 +1,830 @@
+--=============================================================================
+-- EC 27 SUPER VERSION 1.0  |  EC27 Gameplay Studio by Emre Cakir
+--
+-- ONE module that replaces four:
+--   * ec27.lua            (EC27 GamePlay v2.1 - live tuning, league profiles, match tempo)
+--   * fl27_referee.lua    (FL27 Dynamic & Drunk Referee Engine v1.0 - native judge hook)
+--   * realism-score.lua   (Realistic Score v1.2 - realistic scores for the other matches)
+--   * fl27_world_archive.lua (EC27 World Archive v1.3 - Master League seasons recorded automatically,
+--                              one folder per career, finished seasons are sealed)
+-- The engines are embedded below UNCHANGED (their original code is kept as it was;
+-- only the ini path / overlay / key handling is routed through this suite).
+--
+-- Needs in sider.ini:  luajit.ext.enabled = 1   and   match-stats.enabled = 1
+--
+-- SIDER OVERLAY (Space -> press 1 until "EC27 Gameplay Suite"):
+--   NUM1 / NUM3      previous / next page  (GAMEPLAY | REFEREE | SYSTEM | ARCHIVE)
+--   NUM7 / NUM9      previous / next league profile
+--   NUM8 / NUM2      select parameter          NUM4 / NUM6   change value
+--   ENTER            apply + save              NUM0          reload ini files
+--   REFEREE page:    NUM5 cycle mode, NUM+ re-roll / drunk swing, NUM- reset mode defaults
+--   NUM*             Realistic Score ON / OFF
+--   ARCHIVE page:    NUM8 scan now, NUM5 auto-save ON / OFF
+--=============================================================================
+
+local m = {}
+m.version = "1.0"
+m.title = "EC27 Gameplay Suite"
+
+local ffi_ = ffi
+
+--=============================================================================
+-- [A] EMBEDDED ENGINE 1: Referee (fl27_referee.lua v1.0, original code)
+--=============================================================================
+local function __referee_engine()
+--@@REFEREE@@
+end
+
+--=============================================================================
+-- [B] EMBEDDED ENGINE 2: Realistic Score (realism-score.lua v1.2, original code)
+--=============================================================================
+local function __realism_engine()
+--@@REALISM@@
+end
+
+--=============================================================================
+-- [B2] EMBEDDED ENGINE 3: EC27 World Archive (fl27_world_archive.lua v1.3 = v1.2 scanner + career gate)
+--=============================================================================
+local function __archive_engine()
+--@@ARCHIVE@@
+end
+
+--=============================================================================
+-- [C] SUITE (EC27 GamePlay v2.1 logic + pages, ini handling, bridges)
+--=============================================================================
+--@@I18N@@
+
+local profiles_file = ""
+local config_file = ""
+
+local profiles = {}
+local profile_names = {}
+local current_idx = 1
+local selected_profile = "DEFAULT"
+local saved_profile = "DEFAULT"
+local infoText = ""
+local last_key_time = 0
+local edit_idx = 1
+local page = 1                 -- 1 GAMEPLAY, 2 REFEREE, 3 SYSTEM, 4 ARCHIVE
+local dirty = {}               -- unsaved gameplay edits (key -> true)
+local ref_dirty = false
+local realism_on = true
+local ev_on = { display_frame = true, set_match_settings = true, overlay = true, key_down = true, engine_events = true, frame_wrapper = true, tempo_write = true }
+local eng = { tempo = true, referee = true, realism = true, archive = true }  -- engine switches (ec27_Settings.ini: engine_*)
+local frame_mode = 0   -- ev_frame_mode: 0 wrapper loop | 1 direct m.display_frame | 2 direct empty | 3 wrapper single call
+local global_ref = {}          -- referee defaults from ec27_Settings.ini
+local frame_count = 0
+
+-- TEMPO MEMORY POINTERS
+local object_addr
+local game_speed_addr
+local tempo_hook_ok = false
+local speed_patch_ok = false
+
+local R = nil                  -- referee API
+local RS = nil                 -- realism API
+local A = nil                  -- archive API { m, S, api }
+local handlers = {}            -- captured event handlers: handlers[event] = { fn, fn, ... }
+
+local PAGES = { "p1", "p2", "p3", "p4" }   -- translated via T()
+
+local param_list = {
+    -- LEFT COLUMN (Tempo, Ball, Errors, GK, Injury, ADV 1)
+    {name = "Match Tempo",    key = "e1",  step = 0.05},
+    {name = "Ball Frict",     key = "e11", step = 0.01},
+    {name = "Ball Bounce",    key = "e12", step = 0.01},
+    {name = "1st Touch Err",  key = "e2",  step = 0.01},
+    {name = "Pl. Pass Err",   key = "e6",  step = 0.01},
+    {name = "CPU Pass Err",   key = "e7",  step = 0.01},
+    {name = "Pl. Shot Err",   key = "e8",  step = 0.01},
+    {name = "CPU Shot Err",   key = "e9",  step = 0.01},
+    {name = "Shot Power",     key = "e10", step = 0.01},
+    {name = "GK Reaction",    key = "e13", step = 0.01},
+    {name = "Injury Prob",    key = "e21", step = 0.01},
+    {name = "ADV: Tackl Acc", key = "DfTackleAccuracy", step = 0.05, is_adv = true},
+    {name = "ADV: Aggress",   key = "DfAggression", step = 0.1, is_adv = true},
+    {name = "ADV: Supp Dist", key = "ObSupportDistance", step = 0.1, is_adv = true},
+
+    -- RIGHT COLUMN (Physics, Stamina, AI, ADV 2)
+    {name = "Pl. Inertia",    key = "e3",  step = 0.01},
+    {name = "Phys Contact",   key = "e4",  step = 0.01},
+    {name = "Shield Stren",   key = "e5",  step = 0.01},
+    {name = "Sprint Touch",   key = "e22", step = 0.01},
+    {name = "Dribble Frict",  key = "e23", step = 0.01},
+    {name = "Stamina Loss",   key = "e14", step = 0.01},
+    {name = "Dash Stamina",   key = "e15", step = 0.01},
+    {name = "CPU Pressing",   key = "e16", step = 0.01},
+    {name = "Def Line Hght",  key = "e17", step = 0.01},
+    {name = "AI React Time",  key = "e18", step = 0.01},
+    {name = "AI Skills",      key = "e19", step = 0.01},
+    {name = "ADV: Surround",  key = "DfSurround", step = 0.1, is_adv = true},
+    {name = "ADV: Drib Foc",  key = "ObDribbleFocus", step = 0.1, is_adv = true},
+    {name = "ADV: Skill Use", key = "ObSkillUseRate", step = 0.1, is_adv = true}
+}
+
+local REF_KEYS = { "mode", "foul_thresh", "yellow_prob", "red_prob", "foul_severity",
+                   "h40", "a40", "h60", "a60", "drunk_interval" }
+
+--------------------------------------------------------------------------------
+-- helpers
+--------------------------------------------------------------------------------
+local function pad(s, w)
+    s = tostring(s)
+    if #s >= w then return s:sub(1, w) end
+    return s .. string.rep(" ", w - #s)
+end
+
+local function trim(s) return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")) end
+
+local function speed_value_from_game_speed(game_speed)
+    return 1000000 / (54 + game_speed * 3)
+end
+
+local function get_game_speed_addr()
+    if not object_addr then return nil end
+    local mpointer = memory.unpack("i64", memory.read(object_addr, 8))
+    if mpointer == 0 then return nil end
+    local loc = mpointer + 0x50
+    local mpointer2 = memory.unpack("i64", memory.read(loc, 8))
+    if mpointer2 == 0 then return nil end
+    return mpointer2 + 0x38
+end
+
+local function apply_tempo(tempo_val)
+    if not ev_on.tempo_write then return end
+    game_speed_addr = get_game_speed_addr()
+    if game_speed_addr and tempo_val then
+        local value = speed_value_from_game_speed(tempo_val)
+        memory.write(game_speed_addr, memory.pack("d", value))
+    end
+end
+
+--------------------------------------------------------------------------------
+-- ini files  (ec27_Profiles.ini = presets, ec27_Settings.ini = global settings)
+-- Presets:  [NAME] e1..e23   [NAME_ADV] Df*/Ob*   [NAME_REF] referee (optional)
+--------------------------------------------------------------------------------
+local function load_profiles()
+    local t = {}
+    local p_names = {}
+    local f = io.open(profiles_file, "r")
+    if not f then return {DEFAULT = {}}, {"DEFAULT"} end
+
+    local current_section = nil
+    for line in f:lines() do
+        local section = string.match(line, "^%s*%[([^%]]+)%]")
+        if section then
+            current_section = section
+            t[current_section] = {}
+            if not string.match(current_section, "_ADV$") and not string.match(current_section, "_REF$") then
+                table.insert(p_names, current_section)
+            end
+        elseif current_section then
+            local k, v = string.match(line, "^%s*([%w_]+)%s*=%s*(.-)%s*$")
+            if k and v and v ~= "" and k ~= "e24" and k ~= "e25" and k ~= "e26" and k ~= "e27" then
+                if string.match(current_section, "_REF$") and k == "mode" then
+                    t[current_section][k] = v
+                else
+                    t[current_section][k] = tonumber(v) or v
+                end
+            end
+        end
+    end
+    f:close()
+
+    if #p_names == 0 then table.insert(p_names, "DEFAULT") t.DEFAULT = {} end
+    return t, p_names
+end
+
+local function snapshot_ref()
+    local c = {}
+    if R then for _, k in ipairs(REF_KEYS) do c[k] = R.CFG[k] end end
+    return c
+end
+
+local function save_all_profiles()
+    local f = io.open(profiles_file, "w")
+    if not f then return false end
+    f:write("; EC 27 Super Version 1.0 - league presets (By Emre Cakir)\n")
+    f:write("; [NAME] gameplay | [NAME_ADV] advanced AI | [NAME_REF] referee (optional, otherwise ec27_Settings.ini)\n\n")
+    for _, name in ipairs(profile_names) do
+        f:write(string.format("[%s]\n", name))
+        local data = profiles[name] or {}
+
+        for _, item in ipairs(param_list) do
+            if not item.is_adv then
+                local val = tonumber(data[item.key]) or 0
+                f:write(string.format("%s = %.3f\n", item.key, val))
+            end
+        end
+        f:write("\n")
+
+        if profiles[name .. "_ADV"] then
+            f:write(string.format("[%s_ADV]\n", name))
+            for _, item in ipairs(param_list) do
+                if item.is_adv then
+                    local val = tonumber(profiles[name .. "_ADV"][item.key])
+                    if val then
+                        f:write(string.format("%s = %.3f\n", item.key, val))
+                    end
+                end
+            end
+            f:write("\n")
+        end
+
+        local rf = profiles[name .. "_REF"]
+        if rf and rf.mode then
+            f:write(string.format("[%s_REF]\n", name))
+            f:write(string.format("mode = %s\n", tostring(rf.mode)))
+            f:write(string.format("foul_thresh = %.3f\n", tonumber(rf.foul_thresh) or 0.33))
+            f:write(string.format("yellow_prob = %d\n", math.floor((tonumber(rf.yellow_prob) or 1050) + 0.5)))
+            f:write(string.format("red_prob = %d\n", math.floor((tonumber(rf.red_prob) or 1000) + 0.5)))
+            f:write(string.format("foul_severity = %d\n", math.floor((tonumber(rf.foul_severity) or 110) + 0.5)))
+            f:write(string.format("h40 = %d\n", math.floor((tonumber(rf.h40) or 40) + 0.5)))
+            f:write(string.format("a40 = %d\n", math.floor((tonumber(rf.a40) or 40) + 0.5)))
+            f:write(string.format("h60 = %d\n", math.floor((tonumber(rf.h60) or 60) + 0.5)))
+            f:write(string.format("a60 = %d\n", math.floor((tonumber(rf.a60) or 60) + 0.5)))
+            f:write(string.format("drunk_interval = %d\n", math.floor((tonumber(rf.drunk_interval) or 12) + 0.5)))
+            f:write("\n")
+        end
+    end
+    f:close()
+    return true
+end
+
+local function load_config()
+    local f = io.open(config_file, "r")
+    local prof = "PREMIER_LEAGUE"
+    local rl = true
+    local gref = {}
+    if f then
+        local content = f:read("*a")
+        f:close()
+        if content then
+            local profile = string.match(content, "active_profile%s*=%s*([^\r\n]+)")
+            if profile then
+                profile = trim(profile)
+                if profile ~= "" then prof = profile end
+            end
+            local r = string.match(content, "realism%s*=%s*(%d)")
+            if r then rl = (r ~= "0") end
+            local lg = string.match(content, "\nlang%s*=%s*(%a+)")
+            if lg and valid_lang(lg:lower()) then lang = lg:lower() end
+            local cs = string.match(content, "\ncharset%s*=%s*(%a+)")
+            if cs and (cs:lower() == "utf8" or cs:lower() == "ascii") then charset = cs:lower() end
+            for k, _ in pairs(ev_on) do
+                local e = string.match(content, "ev_" .. k .. "%s*=%s*(%d)")
+                if e then ev_on[k] = (e ~= "0") end
+            end
+            local fm = string.match(content, "ev_frame_mode%s*=%s*(%d)")
+            if fm then frame_mode = tonumber(fm) end
+            for _, k in ipairs({ "tempo", "referee", "realism", "archive" }) do
+                local e = string.match(content, "engine_" .. k .. "%s*=%s*(%d)")
+                if e then eng[k] = (e ~= "0") end
+            end
+            for _, k in ipairs(REF_KEYS) do
+                local v = string.match(content, "ref_" .. k .. "%s*=%s*([^\r\n]+)")
+                if v then
+                    v = trim(v)
+                    gref[k] = (k == "mode") and v or tonumber(v)
+                end
+            end
+        end
+    end
+    return prof, rl, gref
+end
+
+local function save_config()
+    local f = io.open(config_file, "w")
+    if not f then return false end
+    f:write("; EC 27 Super Version 1.0 - global settings (By Emre Cakir)\n")
+    f:write("active_profile=" .. saved_profile .. "\n")
+    f:write("realism=" .. (realism_on and "1" or "0") .. "\n")
+    f:write("; overlay language: tr | en | es | ru   (NUM/ switches in game)\n")
+    f:write("lang=" .. lang .. "\n")
+    f:write("; overlay characters: ascii (safe, plain letters) | utf8 (native letters, needs a font that has them)  (NUM. switches in game)\n")
+    f:write("charset=" .. charset .. "\n")
+    f:write("; engine switches (1 = on, 0 = off) - for troubleshooting\n")
+    f:write("engine_tempo=" .. (eng.tempo and "1" or "0") .. "\n")
+    f:write("engine_referee=" .. (eng.referee and "1" or "0") .. "\n")
+    f:write("engine_realism=" .. (eng.realism and "1" or "0") .. "\n")
+    f:write("engine_archive=" .. (eng.archive and "1" or "0") .. "\n")
+    f:write("; event switches (troubleshooting)\n")
+    f:write("ev_frame_mode=" .. tostring(frame_mode) .. "\n")
+    for _, k in ipairs({ "display_frame", "set_match_settings", "overlay", "key_down", "engine_events", "frame_wrapper", "tempo_write" }) do
+        f:write("ev_" .. k .. "=" .. (ev_on[k] and "1" or "0") .. "\n")
+    end
+    f:write("; default referee (used by presets that have no [NAME_REF] section)\n")
+    local g = global_ref
+    f:write("ref_mode=" .. tostring(g.mode or "AUTO") .. "\n")
+    f:write(string.format("ref_foul_thresh=%.3f\n", tonumber(g.foul_thresh) or 0.33))
+    f:write(string.format("ref_yellow_prob=%d\n", math.floor((tonumber(g.yellow_prob) or 1050) + 0.5)))
+    f:write(string.format("ref_red_prob=%d\n", math.floor((tonumber(g.red_prob) or 1000) + 0.5)))
+    f:write(string.format("ref_foul_severity=%d\n", math.floor((tonumber(g.foul_severity) or 110) + 0.5)))
+    f:write(string.format("ref_h40=%d\n", math.floor((tonumber(g.h40) or 40) + 0.5)))
+    f:write(string.format("ref_a40=%d\n", math.floor((tonumber(g.a40) or 40) + 0.5)))
+    f:write(string.format("ref_h60=%d\n", math.floor((tonumber(g.h60) or 60) + 0.5)))
+    f:write(string.format("ref_a60=%d\n", math.floor((tonumber(g.a60) or 60) + 0.5)))
+    f:write(string.format("ref_drunk_interval=%d\n", math.floor((tonumber(g.drunk_interval) or 12) + 0.5)))
+    f:close()
+    return true
+end
+
+--------------------------------------------------------------------------------
+-- referee bridge
+--------------------------------------------------------------------------------
+local function mode_index(name)
+    for i, nm in ipairs(R.MODES) do if nm == name then return i end end
+    return nil
+end
+
+-- copy a referee preset (profile's [NAME_REF] or the global default) into the referee engine
+local function load_ref_into_cfg(profile)
+    if not R then return end
+    local src = profiles[profile .. "_REF"] or global_ref or {}
+    for _, k in ipairs(REF_KEYS) do
+        local v = src[k]
+        if v ~= nil then
+            if k == "mode" then
+                local i = mode_index(v)
+                if i then R.CFG.mode = v; R.S.mode_idx = i end
+            elseif tonumber(v) then
+                R.CFG[k] = tonumber(v)
+            end
+        end
+    end
+    -- non-custom modes take their numbers from the referee engine's own mode table
+    if R.CFG.mode ~= "AUTO" and R.CFG.mode ~= "CUSTOM" then R.load_defaults(R.CFG.mode) end
+end
+
+--------------------------------------------------------------------------------
+-- gameplay (EC27 v2.1 logic, unchanged mapping)
+--------------------------------------------------------------------------------
+local function gameplay_set_match_settings(ctx, settings)
+    if not settings or ctx.is_simulated_match then return end
+    local v = profiles[saved_profile]
+    local adv = profiles[saved_profile .. "_ADV"]
+    if not v then return end
+
+    settings.player_trap_error_multiplier = v.e2
+    settings.cpu_trap_error_multiplier = v.e2
+    settings.player_inertia_multiplier = v.e3
+    settings.physical_contact_multiplier = v.e4
+    settings.shielding_strength = v.e5
+    settings.player_pass_error_multiplier = v.e6
+    settings.cpu_pass_error_multiplier = v.e7
+    settings.player_shooting_error_multiplier = v.e8
+    settings.cpu_shooting_error_multiplier = v.e9
+    settings.shot_power_multiplier = v.e10
+    settings.ball_friction_coeff = v.e11
+    settings.ball_bounce_dampening = v.e12
+
+    if v.e13 then settings.gk_save_reaction_speed = v.e13 end
+    if v.e14 then settings.stamina_loss_multiplier = v.e14 end
+    if v.e15 then settings.dash_stamina_loss_multiplier = v.e15 end
+    if v.e16 then settings.cpu_pressing_level = v.e16 end
+    if v.e17 then settings.defensive_line_height = v.e17 end
+    if v.e18 then settings.ai_reaction_time_multiplier = v.e18 end
+    if v.e19 then
+        settings.dribbling_ability_multiplier = v.e19
+        settings.ai_skill_move_frequency_multiplier = v.e19
+    end
+    if v.e21 then settings.injury_prob_multiplier = v.e21 end
+
+    if adv then
+        if adv.DfTackleAccuracy then settings.DfTackleAccuracy = adv.DfTackleAccuracy end
+        if adv.DfAggression then settings.DfAggression = adv.DfAggression end
+        if adv.DfSurround then settings.DfSurround = adv.DfSurround end
+        if adv.ObDribbleFocus then settings.ObDribbleFocus = adv.ObDribbleFocus end
+        if adv.ObSkillUseRate then settings.ObSkillUseRate = adv.ObSkillUseRate end
+        if adv.ObSupportDistance then settings.ObSupportDistance = adv.ObSupportDistance end
+    end
+
+    if v.e22 then memory.write(0x143D1A310, memory.pack("f", v.e22)) end
+    if v.e23 then memory.write(0x1412F5C10, memory.pack("f", v.e23)) end
+
+    if v.e1 then apply_tempo(v.e1) end
+end
+
+--------------------------------------------------------------------------------
+-- overlay
+--------------------------------------------------------------------------------
+local W = 88
+local function bar(ch) return "+" .. string.rep(ch or "-", W - 2) .. "+" end
+local function row(s) return "| " .. upad(s, W - 4) .. " |" end
+
+local function fmt_gp(val) return string.format("%7.3f", val) end
+
+local function header(out)
+    out[#out + 1] = bar("=")
+    local left, right = "EC 27 SUPER VERSION  " .. m.version, "EC27 Gameplay Studio by Emre Cakir"
+    out[#out + 1] = row(left .. string.rep(" ", W - 4 - #left - #right) .. right)
+    out[#out + 1] = bar("-")
+    local tabs = {}
+    for i, key in ipairs(PAGES) do
+        local nm = T(key)
+        if i == page then tabs[#tabs + 1] = "[ " .. i .. " " .. nm .. " ]"
+        else tabs[#tabs + 1] = "  " .. i .. " " .. nm .. "  " end
+    end
+    out[#out + 1] = row(table.concat(tabs, " ") .. string.rep(" ", 4) .. T("tabs_help") .. "  |  " .. lang:upper() .. "/" .. charset:upper())
+    out[#out + 1] = bar("-")
+    local rf_txt = R and (mode_name(R.CFG.mode) .. (R.S.active_type ~= R.CFG.mode and (" > " .. mode_name(R.S.active_type)) or "")) or "n/a"
+    out[#out + 1] = row(upad(T("active") .. ": " .. D(saved_profile), 32) .. upad(T("preview") .. ": " .. D(selected_profile), 38) .. T("realism") .. ": " .. (realism_on and T("on") or T("off")))
+    out[#out + 1] = row(upad(T("referee") .. ": " .. rf_txt, 46) .. T("status") .. ": " .. (infoText ~= "" and infoText or T("ready")))
+    out[#out + 1] = bar("-")
+end
+
+local function page_gameplay(out)
+    local p = profiles[selected_profile] or {}
+    local adv_p = profiles[selected_profile .. "_ADV"] or {}
+    local half = math.ceil(#param_list / 2)
+    out[#out + 1] = row(upad("  " .. T("col1"), 46) .. "|   " .. T("col2"))
+    out[#out + 1] = bar("-")
+    for i = 1, half do
+        local item1 = param_list[i]
+        local mk1 = (i == edit_idx) and ">" or " "
+        local ds1 = dirty[selected_profile .. item1.key] and "*" or " "
+        local val1 = item1.is_adv and (adv_p[item1.key] or 0) or (p[item1.key] or 0)
+        local s1 = mk1 .. " " .. upad(T(item1.key), 18) .. " " .. fmt_gp(val1) .. " " .. ds1
+        local s2 = ""
+        local idx2 = i + half
+        local item2 = param_list[idx2]
+        if item2 then
+            local mk2 = (idx2 == edit_idx) and ">" or " "
+            local ds2 = dirty[selected_profile .. item2.key] and "*" or " "
+            local val2 = item2.is_adv and (adv_p[item2.key] or 0) or (p[item2.key] or 0)
+            s2 = mk2 .. " " .. upad(T(item2.key), 18) .. " " .. fmt_gp(val2) .. " " .. ds2
+        end
+        out[#out + 1] = row(upad(s1, 46) .. "| " .. s2)
+    end
+    out[#out + 1] = bar("-")
+    out[#out + 1] = row(T("help1"))
+    out[#out + 1] = row(T("help2"))
+end
+
+local function ref_fmt(p)
+    local v = R.CFG[p.key]
+    if p.is_int then return string.format("%d", R.clamp_int(v, p.min, p.max)) end
+    return string.format(p.fmt, v)
+end
+
+local function page_referee(out)
+    if not R then out[#out + 1] = row(T("ref_na")); return end
+    local S, C = R.S, R.CFG
+    out[#out + 1] = row(upad(T("ref_mode"), 12) .. ": " .. mode_name(C.mode))
+    out[#out + 1] = row("              " .. T("m_" .. C.mode))
+    out[#out + 1] = row(upad(T("ref_match"), 12) .. ": " .. upad(mode_name(S.active_type), 14) .. " " .. T("ref_mood") .. ": " .. mood_t(S.live_mood) .. "   (" .. T("ref_swings") .. ": " .. tostring(S.swing_count) .. ")")
+    out[#out + 1] = row(upad(T("ref_gates"), 12) .. ": " .. T("ref_foul") .. " " .. string.format("%2d/%2d", S.cur_h40, S.cur_a40) ..
+        "   " .. T("ref_card") .. " " .. string.format("%2d/%2d", S.cur_h60, S.cur_a60) .. "   (" .. T("ref_gates_hint") .. ")")
+    out[#out + 1] = row(upad(T("ref_engine"), 12) .. ": " .. (S.native_active and T("ref_native") or (T("ref_fallback") .. D(tostring(S.native_msg):sub(1, 50)))))
+    out[#out + 1] = row(upad(T("ref_saved"), 12) .. ": " .. (profiles[selected_profile .. "_REF"] and ("[" .. D(selected_profile) .. "_REF] " .. T("ref_this_preset")) or T("ref_global")))
+    out[#out + 1] = bar("-")
+    for i, p in ipairs(R.UI_PROPS) do
+        local mk = (i == S.sel_idx) and ">" or " "
+        out[#out + 1] = row(mk .. " " .. upad(T(p.key), 26) .. string.format("%9s", ref_fmt(p)))
+    end
+    out[#out + 1] = bar("-")
+    out[#out + 1] = row(T("ref_help1"))
+    out[#out + 1] = row(T("ref_help2"))
+end
+
+local function page_archive(out)
+    if not A or not A.S then out[#out + 1] = row(T("ar_na")); return end
+    local S = A.S
+    local reg = A.api.reg()
+    local c = reg.active and reg.careers[reg.active] or nil
+    local build = S.bd and (T("ok") .. " (" .. tostring(S.bd.n) .. ")") or T("ar_nobuild")
+    out[#out + 1] = row(upad(T("ar_engine"), 13) .. ": " .. build .. "   " .. T("ar_auto") .. ": " .. (S.auto and T("on") or T("off")))
+    if c then
+        out[#out + 1] = row(upad(T("ar_career"), 13) .. ": " .. c.id .. (c.amb and " (?)" or "") .. "   " .. T("ar_since") .. " " .. A.api.dkey_str(c.since) ..
+            "   " .. T("ar_season") .. ": " .. c.last_season .. "   " .. A.api.dkey_str(c.last_dkey))
+    else
+        out[#out + 1] = row(upad(T("ar_career"), 13) .. ": " .. T("ar_none"))
+    end
+    local last = (S.last_ts and S.last_ts > 0) and os.date("%Y-%m-%d %H:%M", S.last_ts) or "-"
+    local code = S.code or "idle"
+    out[#out + 1] = row(upad(T("ar_last"), 13) .. ": " .. last .. "   " .. T("ar_status") .. ": " .. T("ar_c_" .. code))
+    out[#out + 1] = bar("-")
+    out[#out + 1] = row(T("ar_seasons"))
+    local shown = 0
+    if c then
+        for i = #c.sorder, 1, -1 do
+            local lb = c.sorder[i]
+            local se = c.seasons[lb]
+            local st = se.sealed and T("ar_sealed") or (se.complete and T("ar_complete") or T("ar_live"))
+            out[#out + 1] = row("  " .. upad(lb, 9) .. upad(st, 11) .. upad(se.comps .. " " .. T("ar_comps"), 14) ..
+                upad(se.played .. " " .. T("ar_matches"), 18) .. A.api.dkey_str(se.first) .. " > " .. A.api.dkey_str(se.last))
+            shown = shown + 1
+            if shown >= 5 then break end
+        end
+    end
+    for _ = shown + 1, 5 do out[#out + 1] = row("") end
+    out[#out + 1] = bar("-")
+    out[#out + 1] = row(T("ar_note1"))
+    out[#out + 1] = row(T("ar_note2"))
+    out[#out + 1] = row(T("ar_k1"))
+    out[#out + 1] = row(T("ar_k2"))
+end
+
+local function page_system(out)
+    local rs_hk, rs_build = "n/a", "n/a"
+    if RS and RS.S then
+        rs_hk = RS.S.hk and T("hook_active") or T("hook_inactive")
+        rs_build = (RS.S.bd and RS.S.bd.n) and tostring(RS.S.bd.n) or T("unknown_build")
+    elseif RS then rs_hk = T("hook_disabled") end
+    local okt, nft = T("ok"), T("not_found")
+    out[#out + 1] = row(T("sys_engines"))
+    out[#out + 1] = row("  " .. upad(T("sys_gameplay"), 12) .. ": " .. T("sys_tempo_hook") .. " " .. (tempo_hook_ok and okt or nft) .. " | " .. T("sys_speed_patch") .. " " .. (speed_patch_ok and okt or nft))
+    out[#out + 1] = row("  " .. upad(T("sys_referee"), 12) .. ": " .. ((R and R.S.native_active) and T("sys_native_active") or (T("sys_fallback") .. D(tostring(R and R.S.native_msg or "n/a"):sub(1, 50)))))
+    out[#out + 1] = row("  " .. upad(T("sys_realism"), 12) .. ": " .. (realism_on and T("on") or T("off")) .. " | " .. rs_hk .. " | " .. rs_build)
+    out[#out + 1] = bar("-")
+    out[#out + 1] = row(upad(T("sys_files"), 11) .. " " .. T("sys_f1"))
+    out[#out + 1] = row(string.rep(" ", 12) .. T("sys_f2"))
+    out[#out + 1] = row(upad(T("sys_presets"), 11) .. ": " .. #profile_names .. " " .. T("sys_loaded") .. " | " .. T("sys_active") .. ": " .. D(saved_profile))
+    out[#out + 1] = row(upad(T("lang_name"), 11) .. ": " .. lang:upper() .. "   (tr / en / es / ru, NUM/)   " .. T("charset_name") .. ": " .. T(charset == "ascii" and "cs_ascii" or "cs_utf8") .. "   (NUM.)")
+    out[#out + 1] = bar("-")
+    out[#out + 1] = row(upad(T("sys_keys"), 11) .. " " .. T("sys_k1"))
+    out[#out + 1] = row(string.rep(" ", 12) .. T("sys_k2"))
+    out[#out + 1] = row(upad(T("sys_embedded"), 11) .. " EC27 GamePlay 2.1 + Referee 1.0 + Realistic Score 1.2 + EC27 Archive 1.3")
+end
+
+function m.overlay_on(ctx)
+    W = (lang == "ru") and 112 or ((lang == "es") and 104 or 94)
+    local out = {}
+    header(out)
+    if page == 1 then page_gameplay(out)
+    elseif page == 2 then page_referee(out)
+    elseif page == 3 then page_system(out)
+    else page_archive(out) end
+    out[#out + 1] = bar("=")
+    local txt = table.concat(out, "\n")
+    return txt
+end
+
+--------------------------------------------------------------------------------
+-- keys
+--------------------------------------------------------------------------------
+local function select_profile(delta)
+    current_idx = ((current_idx - 1 + delta) % #profile_names) + 1
+    selected_profile = profile_names[current_idx]
+    load_ref_into_cfg(selected_profile)
+    ref_dirty = false
+    infoText = T("i_apply") .. D(selected_profile)
+end
+
+local function reload_all()
+    profiles, profile_names = load_profiles()
+    selected_profile = saved_profile
+    current_idx = 1
+    for i, name in ipairs(profile_names) do
+        if name == saved_profile then current_idx = i break end
+    end
+    dirty = {}
+    ref_dirty = false
+    load_ref_into_cfg(selected_profile)
+    infoText = T("i_reload")
+end
+
+local function apply_and_save()
+    saved_profile = selected_profile
+    if R and (ref_dirty or profiles[saved_profile .. "_REF"]) then
+        profiles[saved_profile .. "_REF"] = snapshot_ref()
+    end
+    local prof_saved = save_all_profiles()
+    local conf_saved = save_config()
+    dirty = {}
+    ref_dirty = false
+    if R then
+        load_ref_into_cfg(saved_profile)
+        R.roll(R.S.current_match and R.S.current_match.home or 0, R.S.current_match and R.S.current_match.away or 0, false)
+    end
+    if prof_saved and conf_saved then
+        infoText = T("i_saved") .. D(saved_profile)
+    else
+        infoText = T("i_err")
+    end
+end
+
+local function toggle_realism()
+    realism_on = not realism_on
+    if RS and RS.S then
+        RS.S.en = realism_on
+        if RS.sy then RS.sy() end
+    end
+    save_config()
+    infoText = T("i_realism") .. (realism_on and T("on") or T("off"))
+end
+
+local function adjust_param(dir)
+    local p = profiles[selected_profile]
+    local item = param_list[edit_idx]
+    if item.is_adv then
+        if not profiles[selected_profile .. "_ADV"] then profiles[selected_profile .. "_ADV"] = {} end
+        local adv_p = profiles[selected_profile .. "_ADV"]
+        adv_p[item.key] = (adv_p[item.key] or 0) + dir * item.step
+    else
+        p[item.key] = (p[item.key] or 0) + dir * item.step
+        if item.key == "e1" then apply_tempo(p[item.key]) end
+    end
+    dirty[selected_profile .. item.key] = true
+    infoText = T("i_adjusted") .. T(item.key) .. T("i_unsaved")
+end
+
+function m.key_down(ctx, vkey)
+    local now = os.clock()
+    if now - last_key_time < 0.15 then return end
+    last_key_time = now
+
+    -- global keys
+    if vkey == 0x61 then page = ((page - 2) % #PAGES) + 1; return end        -- NUM1
+    if vkey == 0x63 then page = (page % #PAGES) + 1; return end              -- NUM3
+    if vkey == 0x67 and #profile_names > 0 then select_profile(-1); return end   -- NUM7
+    if vkey == 0x69 and #profile_names > 0 then select_profile(1); return end    -- NUM9
+    if vkey == 0x0D then apply_and_save(); return end                         -- ENTER
+    if vkey == 0x60 then reload_all(); return end                             -- NUM0
+    if vkey == 0x6A then toggle_realism(); return end                         -- NUM*
+    if vkey == 0x6F then                                                      -- NUM/  language
+        local idx = 1
+        for i = 1, #LANGS do if LANGS[i] == lang then idx = i end end
+        lang = LANGS[(idx % #LANGS) + 1]
+        save_config()
+        infoText = T("i_lang") .. lang:upper()
+        return
+    end
+    if vkey == 0x6E then                                                      -- NUM.  charset
+        charset = (charset == "ascii") and "utf8" or "ascii"
+        save_config()
+        infoText = T("i_charset") .. T(charset == "ascii" and "cs_ascii" or "cs_utf8")
+        return
+    end
+
+    if page == 1 then
+        if vkey == 0x68 then
+            edit_idx = edit_idx > 1 and edit_idx - 1 or #param_list
+        elseif vkey == 0x65 or vkey == 0x62 then
+            edit_idx = edit_idx < #param_list and edit_idx + 1 or 1
+        elseif vkey == 0x64 then adjust_param(-1)
+        elseif vkey == 0x66 then adjust_param(1) end
+        if vkey == 0x68 or vkey == 0x65 or vkey == 0x62 then infoText = T("i_editing") end
+    elseif page == 4 and A then
+        if vkey == 0x68 then                                                  -- NUM8  scan now
+            A.api.scan_now()
+            infoText = T("ar_scanned")
+        elseif vkey == 0x65 then                                              -- NUM5  auto-save on/off
+            local on = A.api.toggle_auto()
+            infoText = T("ar_auto") .. ": " .. (on and T("on") or T("off"))
+        end
+    elseif page == 2 and R then
+        -- map the suite's numpad keys to the referee engine's own key codes
+        local map = { [0x68] = 0x39, [0x62] = 0x30, [0x64] = 0x64, [0x66] = 0x66,
+                      [0x65] = 0x36, [0x6B] = 0x37, [0x6D] = 0x38 }
+        local rk = map[vkey]
+        if rk then
+            R.S.last_key_time = 0
+            R.m.key_down(ctx, rk)
+            if vkey == 0x64 or vkey == 0x66 or vkey == 0x65 or vkey == 0x6D then ref_dirty = true end
+            infoText = ref_info_t(R.S.info or "REFEREE")
+        end
+    end
+end
+
+--------------------------------------------------------------------------------
+-- event dispatch
+--------------------------------------------------------------------------------
+local function add_handler(ev, fn)
+    if not handlers[ev] then handlers[ev] = {} end
+    table.insert(handlers[ev], fn)
+end
+
+local function make_proxy(ctx)
+    local drop = { overlay_on = true, key_down = true }
+    local capture = {}
+    -- NOTE: Sider's Lua has no setmetatable -> plain table with copied fields
+    local proxy = {}
+    local fields = { "sider_dir", "home_team", "away_team", "is_simulated_match", "match_id", "match_leg", "tournament_id" }
+    for i = 1, #fields do proxy[fields[i]] = ctx[fields[i]] end
+    proxy.register = function(ev, fn)
+        if not drop[ev] then capture[#capture + 1] = { ev, fn } end
+    end
+    return proxy, capture
+end
+
+local function host_display_frame(ctx)
+    frame_count = frame_count + 1
+    if frame_count >= 60 then
+        frame_count = 0
+        local v = profiles[saved_profile]
+        if v and v.e1 then
+            apply_tempo(v.e1)
+        end
+    end
+end
+
+local function host_set_match_settings(ctx, settings)
+    gameplay_set_match_settings(ctx, settings)
+end
+
+-- IMPORTANT (found by live testing): Sider only runs handlers that are real fields of the module
+-- table (m.display_frame etc.). Anonymous closures passed to ctx.register crash the game.
+-- So each event gets a named dispatcher on `m` that calls every captured handler in order.
+local function dispatch(ev, c, a, b, d, e)
+    local list = handlers[ev]
+    if list then
+        for i = 1, #list do list[i](c, a, b, d, e) end
+    end
+end
+function m.display_frame(ctx) dispatch("display_frame", ctx) end
+function m.set_match_settings(ctx, settings) dispatch("set_match_settings", ctx, settings) end
+function m.set_teams(ctx, home, away) dispatch("set_teams", ctx, home, away) end
+function m.after_set_conditions(ctx, a, b, d) dispatch("after_set_conditions", ctx, a, b, d) end
+function m.context_reset(ctx) dispatch("context_reset", ctx) end
+local DISPATCHERS = { display_frame = true, set_match_settings = true, set_teams = true,
+                      after_set_conditions = true, context_reset = true }
+
+function m.init(ctx)
+    profiles_file = ctx.sider_dir .. "modules\\ec27_Profiles.ini"
+    config_file = ctx.sider_dir .. "modules\\ec27_Settings.ini"
+
+    saved_profile, realism_on, global_ref = load_config()
+
+    -- EC27 tempo hook + speed patch (original v2.1 code)
+    if eng.tempo then
+        local pattern1 = "\xf2\x0f\x5e\xce\x48\x8b\x01\xff\x50\x30"
+        local loc1 = memory.search_process(pattern1)
+        if loc1 then
+            local signed_offset = memory.unpack("i32", memory.read(loc1 - 4, 4))
+            object_addr = loc1 + signed_offset
+            tempo_hook_ok = true
+        end
+        local pattern2 = "\x41\x0f\x28\xc9\xf2\x0f\x5e\xc8\xf2\x0f\x11\x4e\x38"
+        local loc2 = memory.search_process(pattern2)
+        if loc2 then memory.write(loc2 + 8, "\x90\x90\x90\x90\x90"); speed_patch_ok = true end
+    end
+
+    profiles, profile_names = load_profiles()
+    selected_profile = saved_profile
+    if #profile_names > 0 then
+        for i, name in ipairs(profile_names) do
+            if name == saved_profile then current_idx = i break end
+        end
+        if current_idx == 1 and profile_names[1] ~= saved_profile then
+            saved_profile = profile_names[1]
+            selected_profile = saved_profile
+        end
+    end
+
+    -- embedded engines: referee first (its native judge hook), then the realism engine
+    local proxy, capture = make_proxy(ctx)
+    local ref_mod = eng.referee and __referee_engine() or nil
+    if ref_mod and ref_mod.m then
+        R = ref_mod
+        ref_mod.m.init(proxy)
+    end
+    local rs_m, rs_S, rs_sy
+    if eng.realism then rs_m, rs_S, rs_sy = __realism_engine() end
+    if rs_m then
+        RS = { m = rs_m, S = rs_S, sy = rs_sy }
+        if rs_m.init then rs_m.init(proxy) end
+        if rs_S then
+            rs_S.en = realism_on
+            if rs_sy then rs_sy() end
+        end
+    end
+    local ar_m, ar_S, ar_api
+    if eng.archive then ar_m, ar_S, ar_api = __archive_engine() end
+    if ar_m then
+        A = { m = ar_m, S = ar_S, api = ar_api }
+        if ar_m.init then ar_m.init(proxy) end
+    end
+    for _, c in ipairs(capture) do add_handler(c[1], c[2]) end
+
+    if R then
+        load_ref_into_cfg(saved_profile)
+        R.roll(0, 0, true)
+    end
+
+    -- host handlers (gameplay) + dispatchers
+    add_handler("display_frame", host_display_frame)
+    add_handler("set_match_settings", host_set_match_settings)
+    for ev, list in pairs(handlers) do
+        local key = (ev == "display_frame" or ev == "set_match_settings") and ev or "engine_events"
+        if not DISPATCHERS[ev] then
+            log("[EC27 Suite] WARNING: embedded engine registered unsupported event '" .. tostring(ev) .. "' (ignored)")
+        elseif ev_on[key] then
+            ctx.register(ev, m[ev])
+        end
+    end
+    if ev_on.overlay then ctx.register("overlay_on", m.overlay_on) end
+    if ev_on.key_down then ctx.register("key_down", m.key_down) end
+
+    infoText = T("ready")
+    log(string.format("[EC27 Super Version %s] events: frame=%s match=%s overlay=%s keys=%s", m.version,
+        tostring(ev_on.display_frame), tostring(ev_on.set_match_settings), tostring(ev_on.overlay), tostring(ev_on.key_down)))
+    log(string.format("[EC27 Super Version %s] ready | preset=%s | tempo=%s | referee=%s | realism=%s | archive=%s",
+        m.version, saved_profile,
+        eng.tempo and ((tempo_hook_ok and "hook" or "nohook") .. "/" .. (speed_patch_ok and "patch" or "nopatch")) or "DISABLED",
+        (not eng.referee) and "DISABLED" or ((R and R.S.native_active) and "native" or "fallback"),
+        (not eng.realism) and "DISABLED" or ((RS and RS.S and RS.S.hk) and "hooked" or "off"),
+        (not eng.archive) and "DISABLED" or ((A and A.S and A.S.bd) and ("on/" .. tostring(A.S.bd.n)) or "no-build")))
+end
+
+return m

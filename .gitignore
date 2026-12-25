@@ -1,0 +1,8 @@
+dist/
+__pycache__/
+*.pyc
+build/EC27.lua
+build/sim/modules/ec27_Settings.ini
+build/simeng/
+build/simarch/
+build/simui/

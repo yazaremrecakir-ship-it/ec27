@@ -1,0 +1,90 @@
+-- ---------------- fake game memory ----------------
+local BS = 0x140000000
+local G  = 21719648                      -- CPY signature offset
+local SIG = "\072\139\005\169\243\036\002\195"
+local INS_DISP = 0x0224F3A9
+local OW = 0x200000000                   -- owner object
+local ST = 0x300000000                   -- state object (the "Master League" state)
+local DT, EV = 0x1642A1C, 0xE9FF08       -- native layout offsets
+local EVS = 596
+local DATE = { y = 2026, m = 7, d = 1 }
+local EVT = {}                           -- event index -> {ri, played, mon, day, h, a, gh, ga}
+local NEV = 0
+local function w32(v) v = v % 4294967296; return string.char(v % 256, math.floor(v / 256) % 256, math.floor(v / 65536) % 256, math.floor(v / 16777216) % 256) end
+local function w64(v) return w32(v) .. w32(math.floor(v / 4294967296)) end
+local function ev_rec(i)
+    local e = EVT[i]
+    local b = {}
+    for k = 1, EVS do b[k] = 0 end
+    local function put(o, s) for k = 1, #s do b[o + k] = s:byte(k) end end
+    put(0, w32(i))
+    if e then
+        put(4, w32(e.ri + (e.played and 1073741824 or 0)))
+        b[11] = e.mon; b[12] = e.day
+        put(20, w32(e.h * 16384)); put(24, w32(e.a * 16384))
+        b[29] = e.gh; b[32] = e.ga
+    else
+        put(0, w32(0))
+    end
+    local t = {}
+    for k = 1, EVS, 64 do t[#t + 1] = string.char(unpack(b, k, math.min(k + 63, EVS))) end
+    return table.concat(t)
+end
+local function readmem(a, n)
+    local out
+    if a >= BS + G and a + n <= BS + G + 8 then out = SIG:sub(a - (BS + G) + 1, a - (BS + G) + n)
+    elseif a == BS + G + 7 + INS_DISP and n == 8 then out = w64(OW)
+    elseif a == OW + 0x48 and n == 8 then out = w64(ST)
+    elseif a == ST + DT + 8 and n == 4 then out = string.char(DATE.y % 256, math.floor(DATE.y / 256), DATE.m, DATE.d)
+    elseif a >= ST + EV and a < ST + EV + 13000 * EVS then
+        local first = math.floor((a - (ST + EV)) / EVS); local cnt = math.floor(n / EVS)
+        if (a - (ST + EV)) % EVS == 0 and n % EVS == 0 then
+            local t = {}
+            for i = first, first + cnt - 1 do
+                if i <= NEV then t[#t + 1] = ev_rec(i) else t[#t + 1] = string.rep("\0", EVS) end
+            end
+            out = table.concat(t)
+        end
+    end
+    if not out then out = string.rep("\0", n) end
+    return out
+end
+ffi = {
+    cdef = function() end,
+    new = function(t, n) if t:find("size_t") then return { [0] = 0 } else return { s = "" } end end,
+    cast = function(t, v) return v end,
+    string = function(buf, n) return buf.s end,
+    C = {
+        _wa11_gmh = function() return BS end, _wa11_gcp = function() return 1 end,
+        _wa11_rpm = function(p, addr, buf, n, got) buf.s = readmem(addr, n); got[0] = n; return 1 end,
+        _wa11_mkdirA = function(p) os.execute("mkdir -p '" .. p:gsub("\\", "/") .. "'") end,
+        _wa11_mkdirW = function() end, _wa11_mb2wc = function() return 0 end,
+    },
+}
+
+-- ---------------- helpers to drive a Master League ----------------
+local function make_league(seed)         -- 20-team Premier League, double round robin, 38 match days
+    EVT = {}; NEV = 0
+    local teams = {}
+    for i = 1, 20 do teams[i] = 100 + i end
+    local idx = 0
+    for md = 1, 38 do
+        for k = 1, 10 do
+            idx = idx + 1
+            local h, a = teams[(k + md) % 20 + 1], teams[(k * 3 + md * 7 + seed) % 20 + 1]
+            if h == a then a = teams[(k * 3 + md * 7 + seed + 1) % 20 + 1] end
+            local day = 8 + (md - 1) * 7                  -- one match day per week from 8 Aug
+            local mon = 8 + math.floor(day / 31); local dd = day % 31 + 1
+            local yr_m = mon > 12 and mon - 12 or mon
+            EVT[idx] = { ri = 17, played = false, mon = yr_m, day = dd, h = h, a = a, gh = 0, ga = 0, md = md, seed = seed }
+        end
+    end
+    NEV = idx
+end
+local function play_until(md_done, seed)
+    for i = 1, NEV do
+        local e = EVT[i]
+        e.played = e.md <= md_done
+        if e.played then e.gh = (i * 7 + e.seed) % 5; e.ga = (i * 3 + e.seed) % 4 end
+    end
+end

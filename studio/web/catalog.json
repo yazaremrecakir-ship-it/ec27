@@ -1,0 +1,1402 @@
+{
+ "gameplay": [
+  {
+   "id": "e1",
+   "section": "gp",
+   "group": "tempo",
+   "step": 0.05,
+   "game": "tempo (memory)",
+   "name": {
+    "tr": "Maç Temposu",
+    "en": "Match Tempo",
+    "es": "Ritmo del partido",
+    "ru": "Темп матча"
+   },
+   "desc": {
+    "tr": "Maçın genel oyun hızını belirler. Mod bu değeri oyunun hız nesnesine yazar (her 60 karede bir yeniden uygular).",
+    "en": "Sets the overall match speed. The mod writes this value into the game's speed object (re-applied every 60 frames).",
+    "es": "Define la velocidad general del partido. El mod escribe este valor en el objeto de velocidad del juego (se reaplica cada 60 fotogramas).",
+    "ru": "Задает общую скорость матча. Мод записывает значение в объект скорости игры (повторно каждые 60 кадров)."
+   },
+   "up": {
+    "tr": "Değeri artırmak (sıfıra yaklaştırmak) hız hissini değiştirir; küçük adımlarla (0.05) deneyin.",
+    "en": "Raising it (towards 0) changes the pace; move in small steps (0.05) and test in a match.",
+    "es": "Subirlo (hacia 0) cambia el ritmo; ve en pasos pequenos (0.05) y prueba en un partido.",
+    "ru": "Увеличение (к 0) меняет темп; двигайтесь малыми шагами (0.05) и проверяйте в матче."
+   },
+   "down": {
+    "tr": "Değeri düşürmek (daha negatif) hız hissini ters yönde değiştirir.",
+    "en": "Lowering it (more negative) moves the pace the other way.",
+    "es": "Bajarlo (mas negativo) mueve el ritmo en sentido contrario.",
+    "ru": "Уменьшение (более отрицательное) смещает темп в другую сторону."
+   }
+  },
+  {
+   "id": "e11",
+   "section": "gp",
+   "group": "ball",
+   "step": 0.01,
+   "game": "ball_friction_coeff",
+   "name": {
+    "tr": "Top Sürtünmesi",
+    "en": "Ball Friction",
+    "es": "Friccion del balon",
+    "ru": "Трение мяча"
+   },
+   "desc": {
+    "tr": "Topun çimde yuvarlanırken ne kadar çabuk yavaşladığı (ball_friction_coeff).",
+    "en": "How quickly the ball slows down while rolling on the grass (ball_friction_coeff).",
+    "es": "Con que rapidez el balon pierde velocidad rodando sobre el cesped (ball_friction_coeff).",
+    "ru": "Как быстро мяч замедляется, катясь по траве (ball_friction_coeff)."
+   },
+   "up": {
+    "tr": "Top daha çabuk durur; paslar ve şutlar yerde daha ağır gider.",
+    "en": "The ball stops sooner; passes and shots feel heavier on the ground.",
+    "es": "El balon se detiene antes; pases y tiros se sienten mas pesados.",
+    "ru": "Мяч останавливается быстрее; передачи и удары по земле кажутся тяжелее."
+   },
+   "down": {
+    "tr": "Top daha uzağa yuvarlanır; oyun daha akıcı ve hızlı hisseder.",
+    "en": "The ball rolls further; play feels faster and flowing.",
+    "es": "El balon rueda mas lejos; el juego se siente mas rapido y fluido.",
+    "ru": "Мяч катится дальше; игра кажется быстрее и плавнее."
+   }
+  },
+  {
+   "id": "e12",
+   "section": "gp",
+   "group": "ball",
+   "step": 0.01,
+   "game": "ball_bounce_dampening",
+   "name": {
+    "tr": "Top Sekmesi",
+    "en": "Ball Bounce",
+    "es": "Bote del balon",
+    "ru": "Отскок мяча"
+   },
+   "desc": {
+    "tr": "Topun yere çarptığında enerjisinin ne kadarını kaybettiği (ball_bounce_dampening).",
+    "en": "How much energy the ball loses when it hits the ground (ball_bounce_dampening).",
+    "es": "Cuanta energia pierde el balon al golpear el suelo (ball_bounce_dampening).",
+    "ru": "Сколько энергии теряет мяч при ударе о землю (ball_bounce_dampening)."
+   },
+   "up": {
+    "tr": "Sönümleme artar: top daha az sekmeli, daha 'ölü' gelir.",
+    "en": "More damping: the ball bounces less and feels 'deader'.",
+    "es": "Mas amortiguacion: el balon bota menos y se siente mas 'muerto'.",
+    "ru": "Больше гашения: мяч отскакивает меньше, ощущается 'мертвее'."
+   },
+   "down": {
+    "tr": "Top daha canlı sekmeye devam eder; yüksek toplarda kontrol zorlaşır.",
+    "en": "The ball keeps bouncing livelier; high balls become harder to control.",
+    "es": "El balon bota mas vivo; los balones altos cuestan mas de controlar.",
+    "ru": "Мяч отскакивает живее; высокие мячи сложнее контролировать."
+   }
+  },
+  {
+   "id": "e2",
+   "section": "gp",
+   "group": "errors",
+   "step": 0.01,
+   "game": "trap_error_multiplier",
+   "name": {
+    "tr": "İlk Dokunuş Hatası",
+    "en": "First Touch Error",
+    "es": "Error de control",
+    "ru": "Ошибка приема"
+   },
+   "desc": {
+    "tr": "Oyuncuların topu karşılarken yaptığı hataların çarpanı (player/cpu_trap_error_multiplier; iki taraf için de aynı değer yazılır).",
+    "en": "Multiplier on first-touch / trapping mistakes (player/cpu_trap_error_multiplier; the same value is written for both sides).",
+    "es": "Multiplicador de errores al controlar el balon (player/cpu_trap_error_multiplier; se escribe el mismo valor para ambos lados).",
+    "ru": "Множитель ошибок при приеме мяча (player/cpu_trap_error_multiplier; одно значение для обеих сторон)."
+   },
+   "up": {
+    "tr": "Daha fazla kötü ilk dokunuş, top kaçırma; maç daha dağınık olur.",
+    "en": "More bad first touches; matches get scrappier.",
+    "es": "Mas controles malos; los partidos se vuelven mas desordenados.",
+    "ru": "Больше неудачных приемов; матчи становятся рваными."
+   },
+   "down": {
+    "tr": "Top kontrolü daha temiz; oyun daha akıcı.",
+    "en": "Cleaner ball control; smoother play.",
+    "es": "Control mas limpio; juego mas fluido.",
+    "ru": "Прием чище; игра плавнее."
+   }
+  },
+  {
+   "id": "e6",
+   "section": "gp",
+   "group": "errors",
+   "step": 0.01,
+   "game": "player_pass_error_multiplier",
+   "name": {
+    "tr": "Pas Hatası (Oyuncu)",
+    "en": "Pass Error (Player)",
+    "es": "Error de pase (jugador)",
+    "ru": "Ошибка паса (игрок)"
+   },
+   "desc": {
+    "tr": "Senin kontrolündeki takımın pas hatası çarpanı (player_pass_error_multiplier).",
+    "en": "Pass-error multiplier for the team you control (player_pass_error_multiplier).",
+    "es": "Multiplicador de error de pase de tu equipo (player_pass_error_multiplier).",
+    "ru": "Множитель ошибок паса вашей команды (player_pass_error_multiplier)."
+   },
+   "up": {
+    "tr": "Paslar daha sık hedefi şaşırır; zor pozisyonlarda risk artar.",
+    "en": "Passes miss their target more often; risk grows under pressure.",
+    "es": "Los pases fallan mas; mas riesgo bajo presion.",
+    "ru": "Передачи чаще неточны; выше риск под прессингом."
+   },
+   "down": {
+    "tr": "Paslar daha isabetli; oyun kontrolü kolaylaşır.",
+    "en": "More accurate passes; easier to dominate the ball.",
+    "es": "Pases mas precisos; mas facil controlar el juego.",
+    "ru": "Передачи точнее; проще контролировать игру."
+   }
+  },
+  {
+   "id": "e7",
+   "section": "gp",
+   "group": "errors",
+   "step": 0.01,
+   "game": "cpu_pass_error_multiplier",
+   "name": {
+    "tr": "Pas Hatası (CPU)",
+    "en": "Pass Error (CPU)",
+    "es": "Error de pase (CPU)",
+    "ru": "Ошибка паса (ИИ)"
+   },
+   "desc": {
+    "tr": "Bilgisayarın kontrol ettiği takımın pas hatası çarpanı (cpu_pass_error_multiplier).",
+    "en": "Pass-error multiplier for the computer-controlled team (cpu_pass_error_multiplier).",
+    "es": "Multiplicador de error de pase del equipo controlado por la CPU (cpu_pass_error_multiplier).",
+    "ru": "Множитель ошибок паса команды под управлением ИИ (cpu_pass_error_multiplier)."
+   },
+   "up": {
+    "tr": "Rakip daha çok pas kaçırır; top çalmak kolaylaşır.",
+    "en": "The opponent misplaces more passes; winning the ball is easier.",
+    "es": "El rival falla mas pases; recuperar el balon es mas facil.",
+    "ru": "Соперник чаще ошибается в передачах; отобрать мяч проще."
+   },
+   "down": {
+    "tr": "Rakip daha temiz oynar; maç zorlaşır.",
+    "en": "The opponent plays cleaner; matches get tougher.",
+    "es": "El rival juega mas limpio; partidos mas duros.",
+    "ru": "Соперник играет чище; матчи сложнее."
+   }
+  },
+  {
+   "id": "e8",
+   "section": "gp",
+   "group": "errors",
+   "step": 0.01,
+   "game": "player_shooting_error_multiplier",
+   "name": {
+    "tr": "Şut Hatası (Oyuncu)",
+    "en": "Shot Error (Player)",
+    "es": "Error de tiro (jugador)",
+    "ru": "Ошибка удара (игрок)"
+   },
+   "desc": {
+    "tr": "Senin takımının şut hatası çarpanı (player_shooting_error_multiplier).",
+    "en": "Shooting-error multiplier for your team (player_shooting_error_multiplier).",
+    "es": "Multiplicador de error de tiro de tu equipo (player_shooting_error_multiplier).",
+    "ru": "Множитель ошибок ударов вашей команды (player_shooting_error_multiplier)."
+   },
+   "up": {
+    "tr": "Şutlar daha sık auta/blok'a gider; gol bulmak zorlaşır.",
+    "en": "Shots go wide more often; scoring gets harder.",
+    "es": "Mas tiros se van fuera; marcar es mas dificil.",
+    "ru": "Удары чаще мимо; забивать сложнее."
+   },
+   "down": {
+    "tr": "Şutlar daha isabetli; gol sayısı artar.",
+    "en": "More accurate shots; more goals.",
+    "es": "Tiros mas precisos; mas goles.",
+    "ru": "Удары точнее; больше голов."
+   }
+  },
+  {
+   "id": "e9",
+   "section": "gp",
+   "group": "errors",
+   "step": 0.01,
+   "game": "cpu_shooting_error_multiplier",
+   "name": {
+    "tr": "Şut Hatası (CPU)",
+    "en": "Shot Error (CPU)",
+    "es": "Error de tiro (CPU)",
+    "ru": "Ошибка удара (ИИ)"
+   },
+   "desc": {
+    "tr": "Bilgisayar takımının şut hatası çarpanı (cpu_shooting_error_multiplier).",
+    "en": "Shooting-error multiplier for the computer team (cpu_shooting_error_multiplier).",
+    "es": "Multiplicador de error de tiro del equipo CPU (cpu_shooting_error_multiplier).",
+    "ru": "Множитель ошибок ударов команды ИИ (cpu_shooting_error_multiplier)."
+   },
+   "up": {
+    "tr": "Rakip daha az gol bulur.",
+    "en": "The opponent scores less.",
+    "es": "El rival marca menos.",
+    "ru": "Соперник забивает меньше."
+   },
+   "down": {
+    "tr": "Rakip şutları daha tehlikeli olur.",
+    "en": "Opponent shots become more dangerous.",
+    "es": "Los tiros rivales son mas peligrosos.",
+    "ru": "Удары соперника опаснее."
+   }
+  },
+  {
+   "id": "e10",
+   "section": "gp",
+   "group": "errors",
+   "step": 0.01,
+   "game": "shot_power_multiplier",
+   "name": {
+    "tr": "Şut Gücü",
+    "en": "Shot Power",
+    "es": "Potencia de tiro",
+    "ru": "Сила удара"
+   },
+   "desc": {
+    "tr": "Şutların gücünü çarpar (shot_power_multiplier).",
+    "en": "Multiplies shot power (shot_power_multiplier).",
+    "es": "Multiplica la potencia de los tiros (shot_power_multiplier).",
+    "ru": "Умножает силу ударов (shot_power_multiplier)."
+   },
+   "up": {
+    "tr": "Şutlar daha sert ve hızlı gider; kaleciler için zorlaşır.",
+    "en": "Harder, faster shots; tougher for keepers.",
+    "es": "Tiros mas fuertes y rapidos; mas dificil para los porteros.",
+    "ru": "Удары сильнее и быстрее; вратарям сложнее."
+   },
+   "down": {
+    "tr": "Şutlar yumuşar; uzaktan gol azalır.",
+    "en": "Softer shots; fewer long-range goals.",
+    "es": "Tiros mas suaves; menos goles de lejos.",
+    "ru": "Удары мягче; меньше голов издалека."
+   }
+  },
+  {
+   "id": "e13",
+   "section": "gp",
+   "group": "errors",
+   "step": 0.01,
+   "game": "gk_save_reaction_speed",
+   "name": {
+    "tr": "Kaleci Refleksi",
+    "en": "GK Reaction",
+    "es": "Reflejos del portero",
+    "ru": "Реакция вратаря"
+   },
+   "desc": {
+    "tr": "Kalecinin kurtarışa tepki hızı (gk_save_reaction_speed).",
+    "en": "How quickly keepers react to a shot (gk_save_reaction_speed).",
+    "es": "Rapidez de reaccion del portero ante un tiro (gk_save_reaction_speed).",
+    "ru": "Скорость реакции вратаря на удар (gk_save_reaction_speed)."
+   },
+   "up": {
+    "tr": "Kaleciler daha çabuk tepki verir, daha çok kurtarış.",
+    "en": "Keepers react faster; more saves.",
+    "es": "Los porteros reaccionan antes; mas paradas.",
+    "ru": "Вратари реагируют быстрее; больше сейвов."
+   },
+   "down": {
+    "tr": "Kaleciler geç kalır; daha çok gol.",
+    "en": "Keepers are slower; more goals.",
+    "es": "Los porteros llegan tarde; mas goles.",
+    "ru": "Вратари запаздывают; больше голов."
+   }
+  },
+  {
+   "id": "e21",
+   "section": "gp",
+   "group": "errors",
+   "step": 0.01,
+   "game": "injury_prob_multiplier",
+   "name": {
+    "tr": "Sakatlık Olasılığı",
+    "en": "Injury Probability",
+    "es": "Probabilidad de lesion",
+    "ru": "Вероятность травм"
+   },
+   "desc": {
+    "tr": "Maçlarda sakatlık çıkma olasılığının çarpanı (injury_prob_multiplier).",
+    "en": "Multiplier on the chance of injuries in matches (injury_prob_multiplier).",
+    "es": "Multiplicador de la probabilidad de lesiones (injury_prob_multiplier).",
+    "ru": "Множитель вероятности травм в матчах (injury_prob_multiplier)."
+   },
+   "up": {
+    "tr": "Daha çok sakatlık; kadro derinliği önem kazanır.",
+    "en": "More injuries; squad depth matters more.",
+    "es": "Mas lesiones; la profundidad de plantilla importa mas.",
+    "ru": "Больше травм; важнее глубина состава."
+   },
+   "down": {
+    "tr": "Daha az sakatlık.",
+    "en": "Fewer injuries.",
+    "es": "Menos lesiones.",
+    "ru": "Меньше травм."
+   }
+  },
+  {
+   "id": "e3",
+   "section": "gp",
+   "group": "physics",
+   "step": 0.01,
+   "game": "player_inertia_multiplier",
+   "name": {
+    "tr": "Oyuncu Ataleti",
+    "en": "Player Inertia",
+    "es": "Inercia del jugador",
+    "ru": "Инерция игрока"
+   },
+   "desc": {
+    "tr": "Oyuncuların yön değiştirirken ve hızlanırken ne kadar 'ağır' hissettiği (player_inertia_multiplier).",
+    "en": "How 'heavy' players feel when turning and accelerating (player_inertia_multiplier).",
+    "es": "Que tan 'pesados' se sienten los jugadores al girar y acelerar (player_inertia_multiplier).",
+    "ru": "Насколько 'тяжелыми' кажутся игроки при поворотах и разгоне (player_inertia_multiplier)."
+   },
+   "up": {
+    "tr": "Daha ağır, gerçekçi hareket; ani dönüşler zorlaşır.",
+    "en": "Heavier, more realistic movement; sharp turns get harder.",
+    "es": "Movimiento mas pesado y realista; los giros bruscos cuestan.",
+    "ru": "Тяжелее, реалистичнее; резкие развороты сложнее."
+   },
+   "down": {
+    "tr": "Daha çevik, arcade hissi.",
+    "en": "More agile, arcade feel.",
+    "es": "Mas agil, sensacion arcade.",
+    "ru": "Более проворно, аркадно."
+   }
+  },
+  {
+   "id": "e4",
+   "section": "gp",
+   "group": "physics",
+   "step": 0.01,
+   "game": "physical_contact_multiplier",
+   "name": {
+    "tr": "Fiziksel Temas",
+    "en": "Physical Contact",
+    "es": "Contacto fisico",
+    "ru": "Силовая борьба"
+   },
+   "desc": {
+    "tr": "Oyuncular arasındaki fiziksel temasın etkisi (physical_contact_multiplier).",
+    "en": "How much physical contact between players matters (physical_contact_multiplier).",
+    "es": "Cuanto importa el contacto fisico entre jugadores (physical_contact_multiplier).",
+    "ru": "Насколько важен физический контакт между игроками (physical_contact_multiplier)."
+   },
+   "up": {
+    "tr": "Omuz omuza mücadeleler daha belirleyici; güçlü oyuncular öne çıkar.",
+    "en": "Shoulder-to-shoulder duels matter more; strong players stand out.",
+    "es": "Los duelos cuerpo a cuerpo pesan mas; destacan los fuertes.",
+    "ru": "Единоборства важнее; сильные игроки выделяются."
+   },
+   "down": {
+    "tr": "Temas etkisi azalır; teknik oyuncular avantajlı.",
+    "en": "Contact matters less; technical players gain.",
+    "es": "El contacto pesa menos; ganan los tecnicos.",
+    "ru": "Контакт важен меньше; техничные выигрывают."
+   }
+  },
+  {
+   "id": "e5",
+   "section": "gp",
+   "group": "physics",
+   "step": 0.01,
+   "game": "shielding_strength",
+   "name": {
+    "tr": "Top Koruma",
+    "en": "Shielding Strength",
+    "es": "Proteccion del balon",
+    "ru": "Прикрытие мяча"
+   },
+   "desc": {
+    "tr": "Oyuncunun vücuduyla topu koruma gücü (shielding_strength).",
+    "en": "How well a player shields the ball with his body (shielding_strength).",
+    "es": "Que tan bien un jugador protege el balon con el cuerpo (shielding_strength).",
+    "ru": "Насколько хорошо игрок прикрывает мяч корпусом (shielding_strength)."
+   },
+   "up": {
+    "tr": "Top taşıyıcı topu daha rahat saklar; top çalmak zorlaşır.",
+    "en": "Ball carriers keep the ball more easily; tackling gets harder.",
+    "es": "El que lleva el balon lo protege mejor; robar cuesta mas.",
+    "ru": "Владеющий мячом лучше его прикрывает; отбор сложнее."
+   },
+   "down": {
+    "tr": "Top koruma zayıflar; top kayıpları artar.",
+    "en": "Weaker shielding; more turnovers.",
+    "es": "Peor proteccion; mas perdidas.",
+    "ru": "Слабее прикрытие; больше потерь."
+   }
+  },
+  {
+   "id": "e22",
+   "section": "gp",
+   "group": "physics",
+   "step": 0.01,
+   "game": "0x143D1A310",
+   "name": {
+    "tr": "Koşu Dokunuşu",
+    "en": "Sprint Touch",
+    "es": "Toque en carrera",
+    "ru": "Касание в спринте"
+   },
+   "desc": {
+    "tr": "Koşarken topa dokunuşun uzaklığını etkileyen oyun içi değer (oyun belleğindeki bir float; maç başında yazılır).",
+    "en": "In-game value affecting how far the ball is pushed while sprinting (a float in game memory, written at match start).",
+    "es": "Valor interno que afecta a cuanto se empuja el balon al correr (un float en memoria, se escribe al empezar el partido).",
+    "ru": "Внутреннее значение, влияющее на то, как далеко мяч отталкивается в спринте (float в памяти игры, записывается в начале матча)."
+   },
+   "up": {
+    "tr": "Sprintte top daha uzağa gidebilir; kontrol riski artar.",
+    "en": "The ball can run further in a sprint; more risk.",
+    "es": "El balon puede irse mas lejos al correr; mas riesgo.",
+    "ru": "В спринте мяч может уходить дальше; выше риск."
+   },
+   "down": {
+    "tr": "Top ayağa daha yakın kalır.",
+    "en": "The ball stays closer to the feet.",
+    "es": "El balon queda mas cerca del pie.",
+    "ru": "Мяч остается ближе к ногам."
+   }
+  },
+  {
+   "id": "e23",
+   "section": "gp",
+   "group": "physics",
+   "step": 0.01,
+   "game": "0x1412F5C10",
+   "name": {
+    "tr": "Dripling Sürtünmesi",
+    "en": "Dribble Friction",
+    "es": "Friccion al regatear",
+    "ru": "Трение при дриблинге"
+   },
+   "desc": {
+    "tr": "Çalım/dripling sırasında topun sürtünmesini etkileyen oyun içi değer (oyun belleğindeki bir float; maç başında yazılır).",
+    "en": "In-game value affecting ball friction while dribbling (a float in game memory, written at match start).",
+    "es": "Valor interno que afecta la friccion del balon al regatear (un float en memoria, se escribe al empezar el partido).",
+    "ru": "Внутреннее значение трения мяча при дриблинге (float в памяти игры, записывается в начале матча)."
+   },
+   "up": {
+    "tr": "Dripling sırasında top daha çabuk yavaşlar.",
+    "en": "The ball slows faster while dribbling.",
+    "es": "El balon se frena antes al regatear.",
+    "ru": "Мяч быстрее замедляется при дриблинге."
+   },
+   "down": {
+    "tr": "Dripling daha akıcı.",
+    "en": "Dribbling feels smoother.",
+    "es": "El regate es mas fluido.",
+    "ru": "Дриблинг плавнее."
+   }
+  },
+  {
+   "id": "e14",
+   "section": "gp",
+   "group": "stamina",
+   "step": 0.01,
+   "game": "stamina_loss_multiplier",
+   "name": {
+    "tr": "Kondisyon Kaybı",
+    "en": "Stamina Loss",
+    "es": "Perdida de resistencia",
+    "ru": "Расход выносливости"
+   },
+   "desc": {
+    "tr": "Oyuncuların maç boyunca kondisyon kaybı çarpanı (stamina_loss_multiplier).",
+    "en": "Multiplier on how fast players lose stamina (stamina_loss_multiplier).",
+    "es": "Multiplicador de la perdida de resistencia (stamina_loss_multiplier).",
+    "ru": "Множитель расхода выносливости (stamina_loss_multiplier)."
+   },
+   "up": {
+    "tr": "Oyuncular daha çabuk yorulur; rotasyon ve değişiklikler önemlenir.",
+    "en": "Players tire faster; rotation and subs matter.",
+    "es": "Los jugadores se cansan antes; importan rotaciones y cambios.",
+    "ru": "Игроки устают быстрее; важны ротация и замены."
+   },
+   "down": {
+    "tr": "Daha az yorulma; son dakikalarda tempo düşmez.",
+    "en": "Less fatigue; pace holds late on.",
+    "es": "Menos fatiga; el ritmo se mantiene al final.",
+    "ru": "Меньше усталости; темп держится до конца."
+   }
+  },
+  {
+   "id": "e15",
+   "section": "gp",
+   "group": "stamina",
+   "step": 0.01,
+   "game": "dash_stamina_loss_multiplier",
+   "name": {
+    "tr": "Sprint Kondisyonu",
+    "en": "Sprint Stamina",
+    "es": "Resistencia al esprintar",
+    "ru": "Выносливость в спринте"
+   },
+   "desc": {
+    "tr": "Sprint (dash) sırasındaki ek kondisyon kaybı çarpanı (dash_stamina_loss_multiplier).",
+    "en": "Extra stamina-loss multiplier while sprinting (dash_stamina_loss_multiplier).",
+    "es": "Multiplicador de perdida de resistencia extra al esprintar (dash_stamina_loss_multiplier).",
+    "ru": "Множитель дополнительного расхода выносливости в спринте (dash_stamina_loss_multiplier)."
+   },
+   "up": {
+    "tr": "Sürekli sprint pahalıya gelir; akıllı koşular gerekir.",
+    "en": "Constant sprinting gets expensive; smarter runs needed.",
+    "es": "Esprintar siempre sale caro; hacen falta carreras inteligentes.",
+    "ru": "Постоянный спринт обходится дорого; нужны разумные ускорения."
+   },
+   "down": {
+    "tr": "Daha çok sprint atabilirsin.",
+    "en": "You can sprint more.",
+    "es": "Puedes esprintar mas.",
+    "ru": "Можно спринтовать чаще."
+   }
+  },
+  {
+   "id": "e16",
+   "section": "gp",
+   "group": "ai",
+   "step": 0.01,
+   "game": "cpu_pressing_level",
+   "name": {
+    "tr": "CPU Baskısı",
+    "en": "CPU Pressing",
+    "es": "Presion de la CPU",
+    "ru": "Прессинг ИИ"
+   },
+   "desc": {
+    "tr": "Bilgisayar takımının topa baskı seviyesi (cpu_pressing_level).",
+    "en": "How hard the computer team presses the ball (cpu_pressing_level).",
+    "es": "Intensidad de presion del equipo CPU (cpu_pressing_level).",
+    "ru": "Интенсивность прессинга команды ИИ (cpu_pressing_level)."
+   },
+   "up": {
+    "tr": "Rakip daha agresif presler; geriden oyun kurmak zorlaşır.",
+    "en": "The opponent presses harder; building from the back is tougher.",
+    "es": "El rival presiona mas; salir jugando es mas dificil.",
+    "ru": "Соперник прессингует сильнее; розыгрыш от своих ворот сложнее."
+   },
+   "down": {
+    "tr": "Rakip daha pasif; oyun kurmak kolaylaşır.",
+    "en": "The opponent is more passive; easier build-up.",
+    "es": "El rival es mas pasivo; mas facil construir.",
+    "ru": "Соперник пассивнее; проще строить игру."
+   }
+  },
+  {
+   "id": "e17",
+   "section": "gp",
+   "group": "ai",
+   "step": 0.01,
+   "game": "defensive_line_height",
+   "name": {
+    "tr": "Defans Hattı Yüksekliği",
+    "en": "Defensive Line Height",
+    "es": "Altura de la linea defensiva",
+    "ru": "Высота линии защиты"
+   },
+   "desc": {
+    "tr": "Savunma hattının ne kadar yukarıda durduğu (defensive_line_height).",
+    "en": "How high the defensive line stands (defensive_line_height).",
+    "es": "Que tan alta se coloca la linea defensiva (defensive_line_height).",
+    "ru": "Насколько высоко стоит линия защиты (defensive_line_height)."
+   },
+   "up": {
+    "tr": "Hat yükselir: ofsayt/baskı artar ama arkada boşluk kalır.",
+    "en": "Higher line: more offside/pressing, but space behind.",
+    "es": "Linea mas alta: mas fuera de juego/presion, pero espacio a la espalda.",
+    "ru": "Линия выше: больше офсайдов/прессинга, но пространство за спиной."
+   },
+   "down": {
+    "tr": "Hat derinleşir; arkada daha güvenli ama oyun sıkışır.",
+    "en": "Deeper line: safer at the back but play gets compressed.",
+    "es": "Linea mas baja: mas seguro atras pero el juego se comprime.",
+    "ru": "Линия глубже: надежнее сзади, но игра сжата."
+   }
+  },
+  {
+   "id": "e18",
+   "section": "gp",
+   "group": "ai",
+   "step": 0.01,
+   "game": "ai_reaction_time_multiplier",
+   "name": {
+    "tr": "YZ Tepki Süresi",
+    "en": "AI Reaction Time",
+    "es": "Tiempo de reaccion de la IA",
+    "ru": "Время реакции ИИ"
+   },
+   "desc": {
+    "tr": "Yapay zekanın olaylara tepki süresi çarpanı (ai_reaction_time_multiplier).",
+    "en": "Multiplier on how long the AI takes to react (ai_reaction_time_multiplier).",
+    "es": "Multiplicador del tiempo de reaccion de la IA (ai_reaction_time_multiplier).",
+    "ru": "Множитель времени реакции ИИ (ai_reaction_time_multiplier)."
+   },
+   "up": {
+    "tr": "YZ daha geç tepki verir; oyun biraz kolaylaşır.",
+    "en": "The AI reacts later; the game gets a bit easier.",
+    "es": "La IA reacciona mas tarde; el juego es algo mas facil.",
+    "ru": "ИИ реагирует позже; игра немного легче."
+   },
+   "down": {
+    "tr": "YZ daha çabuk tepki verir; oyun zorlaşır.",
+    "en": "The AI reacts sooner; the game gets harder.",
+    "es": "La IA reacciona antes; el juego es mas dificil.",
+    "ru": "ИИ реагирует быстрее; игра сложнее."
+   }
+  },
+  {
+   "id": "e19",
+   "section": "gp",
+   "group": "ai",
+   "step": 0.01,
+   "game": "dribbling_ability_multiplier",
+   "name": {
+    "tr": "YZ Becerisi (Dripling)",
+    "en": "AI Skills (Dribbling)",
+    "es": "Habilidad de la IA (regate)",
+    "ru": "Навыки ИИ (дриблинг)"
+   },
+   "desc": {
+    "tr": "Dripling yeteneği ve YZ'nin çalım sıklığı (dribbling_ability_multiplier + ai_skill_move_frequency_multiplier; ikisine de aynı değer yazılır).",
+    "en": "Dribbling ability and how often the AI uses skill moves (dribbling_ability_multiplier + ai_skill_move_frequency_multiplier; one value is written to both).",
+    "es": "Habilidad de regate y frecuencia de filigranas de la IA (dribbling_ability_multiplier + ai_skill_move_frequency_multiplier; se escribe el mismo valor en ambos).",
+    "ru": "Мастерство дриблинга и частота финтов ИИ (dribbling_ability_multiplier + ai_skill_move_frequency_multiplier; одно значение в оба параметра)."
+   },
+   "up": {
+    "tr": "YZ daha çok çalım atar ve daha iyi çalım yapar.",
+    "en": "The AI dribbles better and tries more skill moves.",
+    "es": "La IA regatea mejor e intenta mas filigranas.",
+    "ru": "ИИ дриблингует лучше и чаще делает финты."
+   },
+   "down": {
+    "tr": "YZ daha sade oynar.",
+    "en": "The AI plays simpler.",
+    "es": "La IA juega mas simple.",
+    "ru": "ИИ играет проще."
+   }
+  },
+  {
+   "id": "DfTackleAccuracy",
+   "section": "adv",
+   "group": "adv",
+   "step": 0.05,
+   "game": "DfTackleAccuracy",
+   "name": {
+    "tr": "Müdahale İsabeti (ileri)",
+    "en": "Tackle Accuracy (adv)",
+    "es": "Precision de entrada (avz.)",
+    "ru": "Точность отбора (доп.)"
+   },
+   "desc": {
+    "tr": "Savunmacıların müdahale isabeti (DfTackleAccuracy). Ham oyun değeri; negatif de olabilir.",
+    "en": "Defenders' tackle accuracy (DfTackleAccuracy). Raw game value; can be negative.",
+    "es": "Precision de entrada de los defensas (DfTackleAccuracy). Valor bruto; puede ser negativo.",
+    "ru": "Точность отбора защитников (DfTackleAccuracy). Сырое значение; может быть отрицательным."
+   },
+   "up": {
+    "tr": "Müdahaleler daha isabetli; top kazanmak kolaylaşır.",
+    "en": "Tackles land more often; winning the ball is easier.",
+    "es": "Las entradas aciertan mas; recuperar es mas facil.",
+    "ru": "Отборы точнее; отнять мяч проще."
+   },
+   "down": {
+    "tr": "Müdahaleler sıklıkla ıskalar.",
+    "en": "Tackles miss more often.",
+    "es": "Las entradas fallan mas.",
+    "ru": "Отборы чаще мимо."
+   }
+  },
+  {
+   "id": "DfAggression",
+   "section": "adv",
+   "group": "adv",
+   "step": 0.1,
+   "game": "DfAggression",
+   "name": {
+    "tr": "Savunma Agresifliği (ileri)",
+    "en": "Defensive Aggression (adv)",
+    "es": "Agresividad defensiva (avz.)",
+    "ru": "Агрессия в защите (доп.)"
+   },
+   "desc": {
+    "tr": "Savunmacıların ne kadar atak ve sert müdahale ettiği (DfAggression).",
+    "en": "How aggressively defenders go in (DfAggression).",
+    "es": "Que tan agresivamente entran los defensas (DfAggression).",
+    "ru": "Насколько агрессивно защитники идут в отбор (DfAggression)."
+   },
+   "up": {
+    "tr": "Daha fazla sert müdahale ve faul; hakem ayarlarıyla birlikte düşün.",
+    "en": "More hard challenges and fouls; consider it together with referee settings.",
+    "es": "Mas entradas duras y faltas; piensalo junto con el arbitro.",
+    "ru": "Больше жестких отборов и фолов; учитывайте вместе с судьей."
+   },
+   "down": {
+    "tr": "Savunma daha temkinli, az faul.",
+    "en": "More cautious defending, fewer fouls.",
+    "es": "Defensa mas cauta, menos faltas.",
+    "ru": "Осторожнее в защите, меньше фолов."
+   }
+  },
+  {
+   "id": "ObSupportDistance",
+   "section": "adv",
+   "group": "adv",
+   "step": 0.1,
+   "game": "ObSupportDistance",
+   "name": {
+    "tr": "Destek Mesafesi (ileri)",
+    "en": "Support Distance (adv)",
+    "es": "Distancia de apoyo (avz.)",
+    "ru": "Дистанция поддержки (доп.)"
+   },
+   "desc": {
+    "tr": "Hücum oyuncularının top taşıyana ne kadar yakın destek verdiği (ObSupportDistance).",
+    "en": "How close attackers position themselves to support the ball carrier (ObSupportDistance).",
+    "es": "Que cerca se colocan los atacantes para apoyar al que lleva el balon (ObSupportDistance).",
+    "ru": "Как близко нападающие поддерживают владеющего мячом (ObSupportDistance)."
+   },
+   "up": {
+    "tr": "Destek oyuncuları daha uzakta durur; açılar geniş, paslar uzun.",
+    "en": "Support runners stay further away; wider angles, longer passes.",
+    "es": "Los apoyos se alejan; angulos mas amplios, pases largos.",
+    "ru": "Партнеры держатся дальше; шире углы, длиннее передачи."
+   },
+   "down": {
+    "tr": "Oyuncular yakın durur; kısa pas oyunu artar.",
+    "en": "Players stay close; more short-passing play.",
+    "es": "Los jugadores se acercan; mas juego de pase corto.",
+    "ru": "Игроки ближе; больше коротких передач."
+   }
+  },
+  {
+   "id": "DfSurround",
+   "section": "adv",
+   "group": "adv",
+   "step": 0.1,
+   "game": "DfSurround",
+   "name": {
+    "tr": "Çevreleme (ileri)",
+    "en": "Surround (adv)",
+    "es": "Cerco (avz.)",
+    "ru": "Окружение (доп.)"
+   },
+   "desc": {
+    "tr": "Savunmacıların top taşıyanı çevreleme eğilimi (DfSurround).",
+    "en": "How much defenders tend to surround the ball carrier (DfSurround).",
+    "es": "Tendencia de los defensas a rodear al que lleva el balon (DfSurround).",
+    "ru": "Склонность защитников окружать владеющего мячом (DfSurround)."
+   },
+   "up": {
+    "tr": "Top taşıyan sıkıştırılır; dar alanda oynamak zorlaşır.",
+    "en": "The carrier gets crowded; tight spaces get harder.",
+    "es": "Se agobia al portador; espacios cortos mas dificiles.",
+    "ru": "Владеющего мячом зажимают; в тесноте сложнее."
+   },
+   "down": {
+    "tr": "Savunma daha dağınık; araya girme alanları açılır.",
+    "en": "Looser defence; more gaps to exploit.",
+    "es": "Defensa mas suelta; mas huecos.",
+    "ru": "Защита рыхлее; больше свободных зон."
+   }
+  },
+  {
+   "id": "ObDribbleFocus",
+   "section": "adv",
+   "group": "adv",
+   "step": 0.1,
+   "game": "ObDribbleFocus",
+   "name": {
+    "tr": "Dripling Odağı (ileri)",
+    "en": "Dribble Focus (adv)",
+    "es": "Enfoque de regate (avz.)",
+    "ru": "Фокус дриблинга (доп.)"
+   },
+   "desc": {
+    "tr": "Hücum oyuncularının dripling ile ilerlemeye yönelik eğilimi (ObDribbleFocus).",
+    "en": "How strongly attackers prefer to dribble (ObDribbleFocus).",
+    "es": "Cuanto prefieren regatear los atacantes (ObDribbleFocus).",
+    "ru": "Насколько атакующие предпочитают дриблинг (ObDribbleFocus)."
+   },
+   "up": {
+    "tr": "YZ daha çok çalım/dripling dener.",
+    "en": "The AI dribbles more.",
+    "es": "La IA regatea mas.",
+    "ru": "ИИ чаще дриблингует."
+   },
+   "down": {
+    "tr": "YZ daha çok pas oynar.",
+    "en": "The AI passes more.",
+    "es": "La IA pasa mas.",
+    "ru": "ИИ чаще отдает пас."
+   }
+  },
+  {
+   "id": "ObSkillUseRate",
+   "section": "adv",
+   "group": "adv",
+   "step": 0.1,
+   "game": "ObSkillUseRate",
+   "name": {
+    "tr": "Hareket Kullanım Oranı (ileri)",
+    "en": "Skill Use Rate (adv)",
+    "es": "Uso de filigranas (avz.)",
+    "ru": "Частота финтов (доп.)"
+   },
+   "desc": {
+    "tr": "YZ'nin özel hareketleri (skill move) kullanma sıklığı (ObSkillUseRate).",
+    "en": "How often the AI uses skill moves (ObSkillUseRate).",
+    "es": "Con que frecuencia la IA usa filigranas (ObSkillUseRate).",
+    "ru": "Как часто ИИ использует финты (ObSkillUseRate)."
+   },
+   "up": {
+    "tr": "Daha çok gösterişli hareket.",
+    "en": "More flashy moves.",
+    "es": "Mas jugadas vistosas.",
+    "ru": "Больше эффектных финтов."
+   },
+   "down": {
+    "tr": "Daha sade, doğrudan oyun.",
+    "en": "Plainer, more direct play.",
+    "es": "Juego mas simple y directo.",
+    "ru": "Проще, более прямая игра."
+   }
+  }
+ ],
+ "referee": [
+  {
+   "id": "foul_thresh",
+   "section": "ref",
+   "group": "ref",
+   "step": 0.02,
+   "game": "",
+   "name": {
+    "tr": "Faul Eşiği",
+    "en": "Foul Threshold",
+    "es": "Umbral de falta",
+    "ru": "Порог фола"
+   },
+   "desc": {
+    "tr": "Bir temasın faul sayılması için gereken eşik. Düşük değer = hakem daha çabuk düdük çalar.",
+    "en": "Threshold a contact must pass to be called a foul. Lower = the referee whistles sooner.",
+    "es": "Umbral que un contacto debe superar para ser falta. Menor = el arbitro pita antes.",
+    "ru": "Порог, который должен преодолеть контакт, чтобы стать фолом. Ниже = судья свистит раньше."
+   },
+   "up": {
+    "tr": "Daha az faul verilir; oyun akar.",
+    "en": "Fewer fouls; play flows.",
+    "es": "Menos faltas; el juego fluye.",
+    "ru": "Меньше фолов; игра течет."
+   },
+   "down": {
+    "tr": "Daha çok faul; oyun sık kesilir.",
+    "en": "More fouls; more stoppages.",
+    "es": "Mas faltas; mas interrupciones.",
+    "ru": "Больше фолов; больше остановок."
+   },
+   "min": 0.05,
+   "max": 1.2,
+   "fmt": "%.3f"
+  },
+  {
+   "id": "yellow_prob",
+   "section": "ref",
+   "group": "ref",
+   "step": 25,
+   "game": "",
+   "name": {
+    "tr": "Sarı Kart Olasılığı",
+    "en": "Yellow Card Probability",
+    "es": "Prob. de amarilla",
+    "ru": "Вер. желтой карточки"
+   },
+   "desc": {
+    "tr": "Faul sonrası sarı kart çıkma olasılığı ağırlığı.",
+    "en": "Weight of the chance that a foul becomes a yellow card.",
+    "es": "Peso de la probabilidad de que una falta sea amarilla.",
+    "ru": "Вес вероятности желтой карточки после фола."
+   },
+   "up": {
+    "tr": "Daha çok sarı kart.",
+    "en": "More yellow cards.",
+    "es": "Mas tarjetas amarillas.",
+    "ru": "Больше желтых карточек."
+   },
+   "down": {
+    "tr": "Daha az sarı kart.",
+    "en": "Fewer yellow cards.",
+    "es": "Menos amarillas.",
+    "ru": "Меньше желтых."
+   },
+   "min": 100,
+   "max": 3000,
+   "fmt": "%d"
+  },
+  {
+   "id": "red_prob",
+   "section": "ref",
+   "group": "ref",
+   "step": 25,
+   "game": "",
+   "name": {
+    "tr": "Kırmızı Kart Olasılığı",
+    "en": "Red Card Probability",
+    "es": "Prob. de roja",
+    "ru": "Вер. красной карточки"
+   },
+   "desc": {
+    "tr": "Sert fauller sonrası kırmızı kart ağırlığı.",
+    "en": "Weight of the chance of a red card after serious fouls.",
+    "es": "Peso de la probabilidad de roja tras faltas graves.",
+    "ru": "Вес вероятности красной карточки после грубых фолов."
+   },
+   "up": {
+    "tr": "Daha çok kırmızı kart; maçlar 10 kişi bitebilir.",
+    "en": "More red cards; matches may finish with ten men.",
+    "es": "Mas rojas; los partidos pueden acabar con diez.",
+    "ru": "Больше красных; матчи могут заканчиваться в десятером."
+   },
+   "down": {
+    "tr": "Kırmızı kart nadirleşir.",
+    "en": "Red cards become rare.",
+    "es": "Las rojas se vuelven raras.",
+    "ru": "Красные становятся редкими."
+   },
+   "min": 100,
+   "max": 3000,
+   "fmt": "%d"
+  },
+  {
+   "id": "foul_severity",
+   "section": "ref",
+   "group": "ref",
+   "step": 5,
+   "game": "",
+   "name": {
+    "tr": "Faul Şiddeti Çarpanı",
+    "en": "Foul Severity Multiplier",
+    "es": "Multiplicador de severidad",
+    "ru": "Множитель строгости"
+   },
+   "desc": {
+    "tr": "Fauller değerlendirilirken ağırlık: yüksek değer sert müdahaleyi daha ağır cezalandırır.",
+    "en": "Weight used when judging fouls: higher punishes hard challenges more heavily.",
+    "es": "Peso al juzgar faltas: mas alto castiga mas las entradas duras.",
+    "ru": "Вес при оценке фолов: выше - жестче наказание за грубые подкаты."
+   },
+   "up": {
+    "tr": "Hakem sert müdahaleleri daha ağır cezalandırır.",
+    "en": "Harsher punishment for hard tackles.",
+    "es": "Castigo mas severo para las entradas duras.",
+    "ru": "Более жесткое наказание за грубые подкаты."
+   },
+   "down": {
+    "tr": "Hakem daha hoşgörülü.",
+    "en": "A more lenient referee.",
+    "es": "Arbitro mas permisivo.",
+    "ru": "Более снисходительный судья."
+   },
+   "min": 40,
+   "max": 250,
+   "fmt": "%d"
+  },
+  {
+   "id": "h40",
+   "section": "ref",
+   "group": "ref",
+   "step": 2,
+   "game": "",
+   "name": {
+    "tr": "Ev Faul Kapısı (40)",
+    "en": "Home Foul Gate (40)",
+    "es": "Umbral falta local (40)",
+    "ru": "Порог фола хозяев (40)"
+   },
+   "desc": {
+    "tr": "Ev sahibi takımın faullerinin hakem tarafından görülme kapısı. Düşük = daha sıkı (8..78).",
+    "en": "Gate for the referee noticing the home team's fouls. Lower = stricter (8..78).",
+    "es": "Umbral para que el arbitro vea las faltas del local. Menor = mas estricto (8..78).",
+    "ru": "Порог, при котором судья замечает фолы хозяев. Ниже = строже (8..78)."
+   },
+   "up": {
+    "tr": "Ev sahibine karşı daha toleranslı.",
+    "en": "More lenient towards the home side.",
+    "es": "Mas permisivo con el local.",
+    "ru": "Мягче к хозяевам."
+   },
+   "down": {
+    "tr": "Ev sahibine karşı daha sıkı.",
+    "en": "Stricter on the home side.",
+    "es": "Mas estricto con el local.",
+    "ru": "Строже к хозяевам."
+   },
+   "min": 8,
+   "max": 78,
+   "fmt": "%d"
+  },
+  {
+   "id": "a40",
+   "section": "ref",
+   "group": "ref",
+   "step": 2,
+   "game": "",
+   "name": {
+    "tr": "Deplasman Faul Kapısı (40)",
+    "en": "Away Foul Gate (40)",
+    "es": "Umbral falta visitante (40)",
+    "ru": "Порог фола гостей (40)"
+   },
+   "desc": {
+    "tr": "Deplasman takımı için aynı kapı. Düşük = daha sıkı (8..78).",
+    "en": "The same gate for the away team. Lower = stricter (8..78).",
+    "es": "El mismo umbral para el visitante. Menor = mas estricto (8..78).",
+    "ru": "Тот же порог для гостей. Ниже = строже (8..78)."
+   },
+   "up": {
+    "tr": "Deplasmana karşı daha toleranslı.",
+    "en": "More lenient towards the away side.",
+    "es": "Mas permisivo con el visitante.",
+    "ru": "Мягче к гостям."
+   },
+   "down": {
+    "tr": "Deplasmana karşı daha sıkı.",
+    "en": "Stricter on the away side.",
+    "es": "Mas estricto con el visitante.",
+    "ru": "Строже к гостям."
+   },
+   "min": 8,
+   "max": 78,
+   "fmt": "%d"
+  },
+  {
+   "id": "h60",
+   "section": "ref",
+   "group": "ref",
+   "step": 2,
+   "game": "",
+   "name": {
+    "tr": "Ev Kart Kapısı (60)",
+    "en": "Home Card Gate (60)",
+    "es": "Umbral tarjeta local (60)",
+    "ru": "Порог карточки хозяев (60)"
+   },
+   "desc": {
+    "tr": "Ev sahibi için kart verme kapısı. Düşük = kart daha kolay çıkar.",
+    "en": "Card gate for the home team. Lower = cards come easier.",
+    "es": "Umbral de tarjeta para el local. Menor = tarjetas mas faciles.",
+    "ru": "Порог карточки для хозяев. Ниже = карточки легче."
+   },
+   "up": {
+    "tr": "Ev sahibi daha az kart görür.",
+    "en": "The home team sees fewer cards.",
+    "es": "El local ve menos tarjetas.",
+    "ru": "Хозяева получают меньше карточек."
+   },
+   "down": {
+    "tr": "Ev sahibi daha çok kart görür.",
+    "en": "The home team sees more cards.",
+    "es": "El local ve mas tarjetas.",
+    "ru": "Хозяева получают больше карточек."
+   },
+   "min": 8,
+   "max": 78,
+   "fmt": "%d"
+  },
+  {
+   "id": "a60",
+   "section": "ref",
+   "group": "ref",
+   "step": 2,
+   "game": "",
+   "name": {
+    "tr": "Deplasman Kart Kapısı (60)",
+    "en": "Away Card Gate (60)",
+    "es": "Umbral tarjeta visitante (60)",
+    "ru": "Порог карточки гостей (60)"
+   },
+   "desc": {
+    "tr": "Deplasman için kart verme kapısı. Düşük = kart daha kolay çıkar.",
+    "en": "Card gate for the away team. Lower = cards come easier.",
+    "es": "Umbral de tarjeta para el visitante. Menor = tarjetas mas faciles.",
+    "ru": "Порог карточки для гостей. Ниже = карточки легче."
+   },
+   "up": {
+    "tr": "Deplasman daha az kart görür.",
+    "en": "The away team sees fewer cards.",
+    "es": "El visitante ve menos tarjetas.",
+    "ru": "Гости получают меньше карточек."
+   },
+   "down": {
+    "tr": "Deplasman daha çok kart görür.",
+    "en": "The away team sees more cards.",
+    "es": "El visitante ve mas tarjetas.",
+    "ru": "Гости получают больше карточек."
+   },
+   "min": 8,
+   "max": 78,
+   "fmt": "%d"
+  },
+  {
+   "id": "drunk_interval",
+   "section": "ref",
+   "group": "ref",
+   "step": 2,
+   "game": "",
+   "name": {
+    "tr": "Kötü Hakem Dalgalanma Süresi (sn)",
+    "en": "Bad Ref Swing Interval (sec)",
+    "es": "Intervalo de vaiven del arbitro malo (s)",
+    "ru": "Интервал перепадов плохого судьи (с)"
+   },
+   "desc": {
+    "tr": "'Kötü Hakem' modunda ruh halinin kaç saniyede bir değiştiği ('Kararsız Hakem' bunun 1.5 katını kullanır).",
+    "en": "How many seconds between mood swings in 'Bad Ref' mode ('Shaky Ref' uses 1.5x this).",
+    "es": "Segundos entre cambios de humor en el modo 'Arbitro pesimo' ('Arbitro dudoso' usa 1.5x).",
+    "ru": "Секунд между сменами настроения в режиме 'Плохой судья' ('Неуверенный' использует 1.5x)."
+   },
+   "up": {
+    "tr": "Ruh hali daha seyrek değişir; daha tahmin edilebilir.",
+    "en": "Moods change less often; more predictable.",
+    "es": "El humor cambia menos; mas predecible.",
+    "ru": "Настроение меняется реже; предсказуемее."
+   },
+   "down": {
+    "tr": "Ruh hali sık değişir; maç daha kaotik.",
+    "en": "Moods change often; a more chaotic match.",
+    "es": "El humor cambia a menudo; partido mas caotico.",
+    "ru": "Настроение меняется часто; матч хаотичнее."
+   },
+   "min": 4,
+   "max": 60,
+   "fmt": "%d"
+  }
+ ],
+ "modes": {
+  "AUTO": {
+   "tr": [
+    "Otomatik",
+    "Her maç için rastgele hakem seçilir (%50 gerçekçi, %15 acımasız, %15 kör, %10 kararsız, %10 taraflı)."
+   ],
+   "en": [
+    "Auto",
+    "A random referee is picked for every match (50% realistic, 15% ruthless, 15% blind, 10% shaky, 10% biased)."
+   ],
+   "es": [
+    "Auto",
+    "Se elige un arbitro aleatorio por partido (50% realista, 15% implacable, 15% ciego, 10% dudoso, 10% parcial)."
+   ],
+   "ru": [
+    "Авто",
+    "Для каждого матча выбирается случайный судья (50% реалист, 15% беспощадный, 15% слепой, 10% неуверенный, 10% пристрастный)."
+   ]
+  },
+  "REALISTIC": {
+   "tr": [
+    "Gerçekçi",
+    "Dengeli, modern hakem: adil faul ve kartlar."
+   ],
+   "en": [
+    "Realistic",
+    "Balanced modern referee: fair fouls and cards."
+   ],
+   "es": [
+    "Realista",
+    "Arbitro moderno y equilibrado: faltas y tarjetas justas."
+   ],
+   "ru": [
+    "Реалист",
+    "Сбалансированный современный судья: честные фолы и карточки."
+   ]
+  },
+  "RUTHLESS": {
+   "tr": [
+    "Acımasız",
+    "Kart sever, sıkı hakem: her sert müdahale kart."
+   ],
+   "en": [
+    "Ruthless",
+    "Card-happy, strict referee: every hard tackle is a card."
+   ],
+   "es": [
+    "Implacable",
+    "Arbitro estricto amigo de las tarjetas: cada entrada dura es tarjeta."
+   ],
+   "ru": [
+    "Беспощадный",
+    "Строгий любитель карточек: каждый жесткий подкат - карточка."
+   ]
+  },
+  "BLIND": {
+   "tr": [
+    "Kör",
+    "Klasik İngiliz hakemi: sert müdahaleleri geçirir, oyunu akıtır."
+   ],
+   "en": [
+    "Blind",
+    "Classic English referee: lets heavy tackles slide, keeps the game flowing."
+   ],
+   "es": [
+    "Ciego",
+    "Arbitro ingles clasico: deja pasar entradas duras y deja correr el juego."
+   ],
+   "ru": [
+    "Слепой",
+    "Классический английский судья: пропускает жесткие подкаты, не останавливает игру."
+   ]
+  },
+  "HOME_BIAS": {
+   "tr": [
+    "Ev Lehine",
+    "Ev sahibinin faullerini görmez, deplasmana acımasız."
+   ],
+   "en": [
+    "Home Bias",
+    "Blind to home fouls, ruthless on the away side."
+   ],
+   "es": [
+    "Pro local",
+    "No ve las faltas del local, implacable con el visitante."
+   ],
+   "ru": [
+    "За хозяев",
+    "Не видит фолов хозяев, беспощаден к гостям."
+   ]
+  },
+  "AWAY_BIAS": {
+   "tr": [
+    "Deplasman Lehine",
+    "Deplasmanın faullerini görmez, ev sahibine acımasız."
+   ],
+   "en": [
+    "Away Bias",
+    "Blind to away fouls, ruthless on the home side."
+   ],
+   "es": [
+    "Pro visitante",
+    "No ve las faltas del visitante, implacable con el local."
+   ],
+   "ru": [
+    "За гостей",
+    "Не видит фолов гостей, беспощаден к хозяевам."
+   ]
+  },
+  "TIPSY": {
+   "tr": [
+    "Kararsız Hakem",
+    "Zaman zaman kontrolü kaçırır; ruh hali maç boyunca hafifçe dalgalanır."
+   ],
+   "en": [
+    "Shaky Ref",
+    "Loses his grip now and then; mood wobbles mildly through the match."
+   ],
+   "es": [
+    "Arbitro dudoso",
+    "Pierde el pulso a ratos; el humor oscila suavemente durante el partido."
+   ],
+   "ru": [
+    "Неуверенный судья",
+    "Время от времени теряет контроль; настроение слегка колеблется в матче."
+   ]
+  },
+  "DRUNK": {
+   "tr": [
+    "Kötü Hakem",
+    "Tam bir felaket: maç içinde ani ruh hali değişimleri (kör, kırmızı kart manyağı, taraflı...)."
+   ],
+   "en": [
+    "Bad Ref",
+    "A proper disaster: wild mood swings in-match (blind, card maniac, biased...)."
+   ],
+   "es": [
+    "Arbitro pesimo",
+    "Un desastre: cambios de humor salvajes durante el partido (ciego, maniaco de tarjetas, parcial...)."
+   ],
+   "ru": [
+    "Плохой судья",
+    "Настоящая катастрофа: резкие перепады настроения в матче (слепой, маньяк карточек, пристрастный...)."
+   ]
+  },
+  "CUSTOM": {
+   "tr": [
+    "Özel",
+    "Tüm faul, kart ve ev/deplasman kapılarını elle ayarlarsın."
+   ],
+   "en": [
+    "Custom",
+    "You tune every foul, card and home/away gate by hand."
+   ],
+   "es": [
+    "Personal",
+    "Ajustas a mano todos los umbrales de falta, tarjeta y local/visitante."
+   ],
+   "ru": [
+    "Свой",
+    "Вы вручную настраиваете все пороги фолов, карточек и дом/гости."
+   ]
+  }
+ },
+ "realism": {
+  "name": {
+   "tr": "Gerçekçi Skor",
+   "en": "Realistic Score",
+   "es": "Marcador realista",
+   "ru": "Реалистичный счет"
+  },
+  "desc": {
+   "tr": "Maç sonuçlarını gerçek futbola yakın üretir. Kodu olduğu gibi EC27'nin içine gömülüdür ve overlay'de görünmez; burada sadece açıp kapatırsın.",
+   "en": "Produces results closer to real football. Its code is embedded unchanged inside EC27 and hidden from the overlay; here you can only switch it on or off.",
+   "es": "Genera resultados mas cercanos al futbol real. Su codigo esta integrado sin cambios en EC27 y oculto en el overlay; aqui solo lo activas o desactivas.",
+   "ru": "Создает результаты ближе к настоящему футболу. Его код встроен в EC27 без изменений и скрыт из оверлея; здесь его можно только включить или выключить."
+  }
+ },
+ "groups": {
+  "tempo": {
+   "tr": "Tempo",
+   "en": "Tempo",
+   "es": "Ritmo",
+   "ru": "Темп"
+  },
+  "ball": {
+   "tr": "Top",
+   "en": "Ball",
+   "es": "Balon",
+   "ru": "Мяч"
+  },
+  "errors": {
+   "tr": "Hatalar & Şut & Kaleci",
+   "en": "Errors, shooting & keeper",
+   "es": "Errores, tiro y portero",
+   "ru": "Ошибки, удары, вратарь"
+  },
+  "physics": {
+   "tr": "Fizik",
+   "en": "Physics",
+   "es": "Fisica",
+   "ru": "Физика"
+  },
+  "stamina": {
+   "tr": "Kondisyon",
+   "en": "Stamina",
+   "es": "Resistencia",
+   "ru": "Выносливость"
+  },
+  "ai": {
+   "tr": "Yapay Zeka",
+   "en": "AI",
+   "es": "IA",
+   "ru": "ИИ"
+  },
+  "adv": {
+   "tr": "İleri Seviye (AI eğilimleri)",
+   "en": "Advanced (AI tendencies)",
+   "es": "Avanzado (tendencias de IA)",
+   "ru": "Расширенные (поведение ИИ)"
+  }
+ }
+}

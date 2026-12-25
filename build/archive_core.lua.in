@@ -1,0 +1,292 @@
+--------------------------------------------------------------------------------
+-- EC27 ARCHIVE CORE (added by the EC27 Suite around the original scanner)
+--   * career gate : every Master League career gets its own folder (careers\cN\)
+--   * sealing     : a finished season is never rewritten ("the past stays in the past")
+--   * guard       : an older save (earlier game date) never overwrites newer data
+--   * scheduler   : scans on every game-date change (also while simulating in the menus)
+--   * index       : careers\careers.dat (engine state) + careers\index.json (for the Hub / Studio)
+-- Sider's Lua has no pcall/setmetatable/select -> plain code only.
+--------------------------------------------------------------------------------
+local _REGF = ""      -- careers.dat path (set in init)
+local _REG = nil      -- registry: { careers = { id -> career }, order = { ids }, active = id, n = counter }
+
+local function _dkey(y, m, d) return y * 10000 + m * 100 + d end
+local function _dkey_str(dk)
+    if not dk or dk <= 0 then return "" end
+    return string.format("%04d-%02d-%02d", math.floor(dk / 10000), math.floor(dk / 100) % 100, dk % 100)
+end
+local function _lbl(sy) return string.format("%d/%02d", sy, (sy + 1) % 100) end
+local function _prev_lbl(sy) return string.format("%d/%02d", sy - 1, sy % 100) end
+
+local function _reg_load()
+    if _REG then return _REG end
+    _REG = { careers = {}, order = {}, active = nil, n = 0 }
+    local f = (_REGF ~= "") and io.open(_REGF, "rb") or nil
+    if f then
+        local txt = f:read("*a") or ""
+        f:close()
+        for line in txt:gmatch("[^\r\n]+") do
+            local t = {}
+            for v in (line .. "|"):gmatch("([^|]*)|") do t[#t + 1] = v end
+            if t[1] == "C" and t[2] and t[2] ~= "" then
+                local c = { id = t[2], created = tonumber(t[3]) or 0, since = tonumber(t[4]) or 0,
+                            last_season = t[5] or "", last_dkey = tonumber(t[6]) or 0, last_scan = tonumber(t[7]) or 0,
+                            amb = (t[8] == "1"), seasons = {}, sorder = {} }
+                _REG.careers[c.id] = c
+                _REG.order[#_REG.order + 1] = c.id
+                local n = tonumber(c.id:sub(2)) or 0
+                if n > _REG.n then _REG.n = n end
+            elseif t[1] == "S" and t[2] and _REG.careers[t[2]] and t[3] then
+                local c = _REG.careers[t[2]]
+                c.seasons[t[3]] = { fp = t[4] or "", first = tonumber(t[5]) or 0, last = tonumber(t[6]) or 0,
+                                    sealed = (t[7] == "1"), complete = (t[8] == "1"),
+                                    played = tonumber(t[9]) or 0, comps = tonumber(t[10]) or 0, sy = tonumber(t[11]) or 0 }
+                c.sorder[#c.sorder + 1] = t[3]
+            elseif t[1] == "A" and t[2] then
+                _REG.active = t[2]
+            end
+        end
+    end
+    return _REG
+end
+
+local function _reg_save()
+    local R = _REG
+    if not R or _REGF == "" then return false end
+    local o = {}
+    for _, id in ipairs(R.order) do
+        local c = R.careers[id]
+        o[#o + 1] = table.concat({ "C", c.id, c.created, c.since, c.last_season, c.last_dkey, c.last_scan, c.amb and "1" or "0" }, "|")
+        for _, lb in ipairs(c.sorder) do
+            local s = c.seasons[lb]
+            o[#o + 1] = table.concat({ "S", c.id, lb, s.fp, s.first, s.last, s.sealed and "1" or "0", s.complete and "1" or "0",
+                                       s.played, s.comps, s.sy }, "|")
+        end
+    end
+    if R.active then o[#o + 1] = "A|" .. R.active end
+    -- keep the previous registry as a backup before replacing it
+    local old = io.open(_REGF, "rb")
+    if old then
+        local t = old:read("*a")
+        old:close()
+        local b = io.open(_REGF .. ".bak", "wb")
+        if b then b:write(t or ""); b:close() end
+    end
+    local f = io.open(_REGF, "wb")
+    if not f then return false end
+    f:write(table.concat(o, "\n"), "\n")
+    f:close()
+    return true
+end
+
+-- fingerprint of a career's season (v2): the results of the first two match days already in the past, taken
+-- ONLY from the big European leagues that run for the whole season (August to May). Leagues that follow the
+-- calendar year (Americas, Asia, Nordics ...) are cleared and restarted by the game at New Year, which used to
+-- change the old all-competitions fingerprint in the middle of a season. "q" marks the v3 format (order-independent).
+-- Different Master League careers play out differently, so the fingerprint tells them apart; a reload of
+-- the same career gives the same fingerprint. nil = not enough matches played yet.
+local _ANCHOR = nil
+local function _is_anchor(cid)
+    if not _ANCHOR then
+        _ANCHOR = {}
+        if _COMPS then
+            for _, c in ipairs(_COMPS) do
+                if c.kind == "league" and c.cat == "uefa_fl27" then _ANCHOR[c.id] = true end
+            end
+        end
+    end
+    return _ANCHOR[cid] == true
+end
+
+local function _fingerprint(played, today_sd)
+    -- v3 ("d"): order-independent. The order of matches inside one day differs between the menu and a match
+    -- (the game re-indexes its event table), so every match is hashed on its own and the hashes are summed.
+    local h, n, nd, lastsd = 0, 0, 0, -1
+    for i = 1, #played do
+        local p = played[i]
+        if p.sd >= today_sd then break end
+        if _is_anchor(p.cid) then
+            if p.sd ~= lastsd then
+                nd = nd + 1
+                lastsd = p.sd
+                if nd > 2 then break end
+            end
+            local x = (p.cid * 1000003 + p.h * 10007 + p.a * 101 + p.gh * 13 + p.ga) % 4294967291
+            x = (x * 40503 + 12345) % 4294967291
+            h = (h + x) % 4294967291
+            n = n + 1
+        end
+    end
+    if n < 6 then return nil end
+    return string.format("q%08x", h)
+end
+
+-- returns career (accepted) or nil, code, career
+local function _gate(sy, y, m, d, played, nplayed, ncomps)
+    local R = _reg_load()
+    local lbl = _lbl(sy)
+    local dk = _dkey(y, m, d)
+    local sd_today = _sday(m, d)
+    local fp = _fingerprint(played, sd_today)
+    if not fp then return nil, "wait_fp" end
+
+    local cur = nil
+    for _, id in ipairs(R.order) do
+        local s = R.careers[id].seasons[lbl]
+        if s and s.fp == fp then cur = R.careers[id]; break end
+    end
+    local amb = false
+    if not cur then
+        -- a career registered with an older (v1/v2) fingerprint continues here: upgrade its fingerprint
+        local leg = {}
+        for _, id in ipairs(R.order) do
+            local c = R.careers[id]
+            local s0 = c.seasons[lbl]
+            if s0 and s0.fp:sub(1, 1) ~= "q" and not s0.sealed and dk >= (s0.last or 0) then leg[#leg + 1] = c end
+        end
+        if #leg >= 1 then
+            table.sort(leg, function(a, b) return a.last_scan > b.last_scan end)
+            cur = leg[1]
+            cur.seasons[lbl].fp = fp
+            amb = (#leg > 1)
+        end
+    end
+    if not cur then
+        -- a new season of a known career: the career that finished the previous season
+        local pl = _prev_lbl(sy)
+        local cand = {}
+        for _, id in ipairs(R.order) do
+            local c = R.careers[id]
+            if c.seasons[pl] and not c.seasons[lbl] and dk >= (c.seasons[pl].last or 0) then cand[#cand + 1] = c end
+        end
+        if #cand >= 1 then
+            table.sort(cand, function(a, b) return a.last_scan > b.last_scan end)
+            cur = cand[1]
+            amb = (#cand > 1)
+        end
+    end
+    local now = os.time()
+    if not cur then
+        R.n = R.n + 1
+        local id = "c" .. tostring(R.n)
+        cur = { id = id, created = now, since = dk, last_season = lbl, last_dkey = dk, last_scan = now,
+                amb = false, seasons = {}, sorder = {} }
+        R.careers[id] = cur
+        R.order[#R.order + 1] = id
+    end
+    local s = cur.seasons[lbl]
+    if s then
+        if s.sealed then return nil, "sealed", cur end
+        if dk < s.last then return nil, "older", cur end
+    else
+        for _, lb in ipairs(cur.sorder) do cur.seasons[lb].sealed = true end   -- the past stays in the past
+        s = { fp = fp, first = dk, last = dk, sealed = false, complete = false, played = 0, comps = 0, sy = sy }
+        cur.seasons[lbl] = s
+        cur.sorder[#cur.sorder + 1] = lbl
+    end
+    s.last = dk
+    s.played = nplayed
+    s.comps = ncomps
+    if sd_today >= 355 then s.complete = true end      -- 20 June or later: the season is over
+    if amb then cur.amb = true end
+    cur.last_season = lbl
+    cur.last_dkey = dk
+    cur.last_scan = now
+    R.active = cur.id
+    return cur
+end
+
+local function _career_dir(id)
+    _mkdir(_S.sd .. "content")
+    _mkdir(_S.out_dir)
+    _mkdir(_S.out_dir .. "\\careers")
+    local d = _S.out_dir .. "\\careers\\" .. id
+    _mkdir(d)
+    return d
+end
+
+
+-- ---------------------------------------------------------------- the player's own matches (mine.dat)
+-- One line per match: date|homeId|awayId|played(1/0)|frames|seconds. "played" = really played, 0 = simulated.
+local function _mine_path(id) return _S.out_dir .. "\\careers\\" .. id .. "\\mine.dat" end
+
+local function _mine_load(id)
+    _S.mine = _S.mine or {}
+    if _S.mine[id] then return _S.mine[id] end
+    local L = { rec = {}, key = {} }
+    local f = io.open(_mine_path(id), "rb")
+    if f then
+        local txt = f:read("*a") or ""
+        f:close()
+        for line in txt:gmatch("[^\r\n]+") do
+            local d, h, a, p, fr, sc = line:match("^(%d%d%d%d%-%d%d%-%d%d)|(%d+)|(%d+)|([01])|(%d+)|(%d+)$")
+            if d then
+                local r = { d = d, h = tonumber(h), a = tonumber(a), p = tonumber(p), fr = tonumber(fr), sc = tonumber(sc) }
+                L.rec[#L.rec + 1] = r
+                L.key[d .. "|" .. h .. "|" .. a] = r
+            end
+        end
+    end
+    _S.mine[id] = L
+    return L
+end
+
+local function _mine_flush(id)
+    local pend = _S.mine_pending
+    if not pend or #pend == 0 then return end
+    local L = _mine_load(id)
+    for _, r in ipairs(pend) do
+        local k = r.d .. "|" .. r.h .. "|" .. r.a
+        local old = L.key[k]
+        if old then
+            old.p, old.fr, old.sc = r.p, r.fr, r.sc          -- the same match again (reloaded save): newest wins
+        else
+            L.rec[#L.rec + 1] = r
+            L.key[k] = r
+        end
+    end
+    _S.mine_pending = {}
+    local o = {}
+    for _, r in ipairs(L.rec) do
+        o[#o + 1] = string.format("%s|%d|%d|%d|%d|%d", r.d, r.h, r.a, r.p, r.fr or 0, r.sc or 0)
+    end
+    local f = io.open(_mine_path(id), "wb")
+    if f then f:write(table.concat(o, "\n"), "\n"); f:close() end
+end
+
+local function _mine_json(id)
+    local L = _mine_load(id)
+    local t = {}
+    for _, r in ipairs(L.rec) do t[#t + 1] = string.format('[%s,%d,%d,%d]', _jstr(r.d), r.h, r.a, r.p) end
+    return '"mine":[' .. table.concat(t, ",") .. '],'
+end
+
+local function _write_index()
+    local R = _REG
+    if not R then return end
+    local o = { '{"version":1,"engine":"EC27 Archive","active":' .. _jstr(R.active or "") .. ',"careers":[' }
+    for i, id in ipairs(R.order) do
+        local c = R.careers[id]
+        if i > 1 then o[#o + 1] = "," end
+        o[#o + 1] = string.format('{"id":%s,"tracking_since":%s,"last_season":%s,"last_game_date":%s,"ambiguous":%s,"seasons":[',
+            _jstr(c.id), _jstr(_dkey_str(c.since)), _jstr(c.last_season), _jstr(_dkey_str(c.last_dkey)), c.amb and "true" or "false")
+        for j, lb in ipairs(c.sorder) do
+            local s = c.seasons[lb]
+            if j > 1 then o[#o + 1] = "," end
+            local tag = string.format("%d_%02d", s.sy, (s.sy + 1) % 100)
+            o[#o + 1] = string.format('{"label":%s,"first":%s,"last":%s,"sealed":%s,"complete":%s,"played":%d,"comps":%d,"season_file":%s,"matches_file":%s}',
+                _jstr(lb), _jstr(_dkey_str(s.first)), _jstr(_dkey_str(s.last)), s.sealed and "true" or "false",
+                s.complete and "true" or "false", s.played, s.comps, _jstr("season_" .. tag .. ".json"), _jstr("matches_" .. tag .. ".json"))
+        end
+        o[#o + 1] = "]}"
+    end
+    o[#o + 1] = "]}"
+    local f = io.open(_S.out_dir .. "\\careers\\index.json", "wb")
+    if f then f:write(table.concat(o)); f:close() end
+end
+
+local function _in_late_season(m, d)
+    local sd = _sday(m, d)
+    return sd >= 330 or sd <= 8        -- from 1 June to 8 July: scan every date change
+end
+

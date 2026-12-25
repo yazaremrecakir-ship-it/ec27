@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EC 27 Super Version - Installer</title>
+<style>
+:root{
+  --bg:#0b0d1a; --bg2:#121530; --card:#171b3a; --card2:#1d2248; --line:#2b3166;
+  --txt:#eef0ff; --mut:#9aa3d6; --gold:#ffc83d; --mag:#ff3d9a; --teal:#27e0c4; --red:#ff5b6e; --ok:#36e08a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(1200px 600px at 85% -10%,#3a1b66 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#0b4a52 0,transparent 55%),var(--bg);
+  color:var(--txt);font:15px/1.45 "Segoe UI",system-ui,sans-serif;overflow-x:hidden;min-height:100%;background-attachment:fixed}
+.wrap{max-width:900px;margin:0 auto;padding:22px 20px 28px}
+.top{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.logo{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;font-size:21px;letter-spacing:.5px;color:#10122a;
+  background:conic-gradient(from 210deg,var(--gold),var(--mag),var(--teal),var(--gold));box-shadow:0 0 0 3px #0b0d1a,0 0 28px #ff3d9a55}
+.logo span{background:#0b0d1a;color:var(--gold);border-radius:50%;width:50px;height:50px;display:grid;place-items:center}
+h1{margin:0;font-size:24px;letter-spacing:.4px;font-weight:800}
+h1 b{background:linear-gradient(90deg,var(--gold),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:13px;margin-top:2px}
+.tools{margin-left:auto;display:flex;gap:8px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--mut);padding:6px 12px;font-weight:700;cursor:pointer;font-size:12px}
+.seg button.on{background:linear-gradient(90deg,var(--mag),#b03dff);color:#fff}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);font-weight:800;display:flex;align-items:center;gap:8px}
+.num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#10122a;font-size:12px}
+.row{display:flex;gap:10px;align-items:center}
+input[type=text]{flex:1;min-width:0;background:#0d1030;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px 12px;font:14px Consolas,monospace}
+input[type=text]:focus{outline:2px solid var(--teal);border-color:transparent}
+.btn{border:0;border-radius:11px;padding:11px 18px;font:700 14px "Segoe UI",sans-serif;cursor:pointer;color:var(--txt);background:var(--card2);border:1px solid var(--line);transition:.15s}
+.btn:hover{filter:brightness(1.2)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;margin-top:9px;padding:4px 11px;border-radius:999px;font-weight:700}
+.chip.ok{background:#12382b;color:var(--ok)} .chip.bad{background:#40202a;color:var(--red)} .chip.info{background:#1b2a54;color:var(--teal)}
+.opt{display:flex;gap:14px;align-items:flex-start;padding:11px 0;border-top:1px solid #232859}
+.opt:first-of-type{border-top:0}
+.opt .t{font-weight:700}.opt .d{color:var(--mut);font-size:13px}
+.sw{position:relative;width:46px;height:26px;flex:none;margin-top:2px}
+.sw input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:2}
+.sw i{position:absolute;inset:0;background:#2a2f63;border-radius:999px;transition:.2s}
+.sw i:before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#aeb6ee;transition:.2s}
+.sw input:checked+i{background:linear-gradient(90deg,var(--mag),#b03dff)}
+.sw input:checked+i:before{left:23px;background:#fff}
+.sw input:disabled+i{opacity:.55}
+select{background:#0d1030;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:600 14px "Segoe UI"}
+.actions{display:flex;gap:12px;margin-top:4px}
+.go{flex:2;padding:16px;font-size:17px;letter-spacing:.6px;color:#10122a;background:linear-gradient(90deg,var(--gold),#ff9d3d);border:0;box-shadow:0 8px 26px #ffb83d40}
+.rm{flex:1;padding:16px;font-size:15px;background:transparent;border:1.5px solid var(--red);color:var(--red)}
+.rm:hover{background:#40202a}
+.log{display:none;background:#070918;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:12.5px/1.55 Consolas,monospace;color:#b7c0ff;max-height:190px;overflow:auto;white-space:pre-wrap;margin-top:12px}
+.done{display:none;border-radius:16px;padding:18px 20px;margin-bottom:14px;border:1px solid #1d6b4a;background:linear-gradient(180deg,#0f3a2c,#0c2a23)}
+.done.err{border-color:#7a2a38;background:linear-gradient(180deg,#43212b,#2a141b)}
+.done h3{margin:0 0 6px;font-size:18px}
+.done .row{margin-top:12px;flex-wrap:wrap}
+.foot{color:var(--mut);font-size:12px;text-align:center;margin-top:16px;line-height:1.7}
+.spin{display:none;width:16px;height:16px;border:3px solid #10122a55;border-top-color:#10122a;border-radius:50%;animation:r .7s linear infinite;margin-right:8px}
+@keyframes r{to{transform:rotate(360deg)}}
+.busy .spin{display:inline-block}
+.go{display:flex;align-items:center;justify-content:center}
+@media (max-width:640px){.top{flex-wrap:wrap}.tools{margin-left:0}.actions{flex-direction:column}}
+
+.modal{display:none;position:fixed;inset:0;background:#05061499;backdrop-filter:blur(3px);z-index:50;align-items:center;justify-content:center;padding:18px}
+.modal.on{display:flex}
+.mbox{width:100%;max-width:640px;max-height:92vh;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 20px 60px #000a}
+.mbox h2{margin:0 0 10px;font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);font-weight:800}
+.fl{flex:1;min-height:200px;max-height:46vh;overflow:auto;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:#0b0e28}
+.fi{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;border-bottom:1px solid #1a1f47;font-size:14px}
+.fi:last-child{border-bottom:0}
+.fi:hover{background:#1b2150}
+.fi .ic{width:20px;text-align:center;color:var(--gold)}
+.fi .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi .bd{font-size:11.5px;font-weight:800;color:#0b2a1d;background:var(--ok);border-radius:999px;padding:2px 9px;flex:none}
+.fe{padding:16px;color:var(--mut);text-align:center;font-size:13px}
+.msg{font-size:13px;min-height:20px;color:var(--mut)} .msg.ok{color:var(--ok);font-weight:700}
+.mrow{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo"><span>EC</span></div>
+    <div>
+      <h1><b>EC 27</b> SUPER VERSION <span id="ver" style="color:var(--mut);font-weight:600"></span></h1>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div class="tools"><div class="seg" id="uilang"><button data-l="tr">TR</button><button data-l="en">EN</button></div></div>
+  </div>
+
+  <div class="done" id="done"><h3 id="doneT"></h3><div id="doneD" style="color:#cfe9dd"></div>
+    <div class="row"><button class="btn" id="bStudio" style="display:none"></button><button class="btn" id="bFlm" style="display:none"></button><button class="btn" id="bClose"></button></div></div>
+
+  <div class="card">
+    <h2><span class="num">1</span><span id="h1"></span></h2>
+    <div class="row"><input type="text" id="dir" spellcheck="false" autocomplete="off"><button class="btn" id="bBrowse"></button></div>
+    <div id="chip"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span><span id="h2"></span></h2>
+    <div class="opt"><label class="sw"><input type="checkbox" id="oMod" checked disabled><i></i></label>
+      <div><div class="t" id="tMod"></div><div class="d" id="dMod"></div></div></div>
+    <div class="opt"><label class="sw"><input type="checkbox" id="oStudio" checked><i></i></label>
+      <div><div class="t" id="tStudio"></div><div class="d" id="dStudio"></div></div></div>
+    <div class="opt"><label class="sw"><input type="checkbox" id="oFlm" checked><i></i></label>
+      <div><div class="t" id="tFlm"></div><div class="d" id="dFlm"></div></div></div>
+    <div class="opt"><label class="sw"><input type="checkbox" id="oLink" checked><i></i></label>
+      <div><div class="t" id="tLink"></div><div class="d" id="dLink"></div></div></div>
+    <div class="opt"><div style="width:46px;flex:none"></div>
+      <div><div class="t" id="tLang"></div><div class="d" id="dLang"></div>
+        <div style="margin-top:8px"><select id="lang"><option value="tr">T&uuml;rk&ccedil;e</option><option value="en">English</option><option value="es">Espa&ntilde;ol</option><option value="ru">&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;</option></select></div></div></div>
+  </div>
+
+  <div class="card" id="infoCard">
+    <h2><span class="num">i</span><span id="hInfo"></span></h2>
+    <div id="infoD" style="color:var(--mut);font-size:13.5px;line-height:1.55"></div>
+    <div class="row" style="margin-top:9px"><code id="infoPath" style="background:#0d1030;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;word-break:break-all"></code></div>
+    <div id="infoF" style="color:var(--mut);font-size:12.5px;margin-top:9px"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn go" id="bInstall"><span class="spin"></span><span id="lInstall"></span></button>
+    <button class="btn rm" id="bUninstall"></button>
+  </div>
+  <div class="log" id="log"></div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+
+<div class="modal" id="fm"><div class="mbox">
+  <h2 id="fmT"></h2>
+  <div class="row"><button class="btn" id="fmUp"></button><button class="btn" id="fmDr"></button><input type="text" id="fmPath" spellcheck="false" autocomplete="off"></div>
+  <div class="fl" id="fmList"></div>
+  <div class="msg" id="fmMsg"></div>
+  <div class="mrow"><button class="btn" id="fmCancel"></button><button class="btn go" id="fmPick" style="flex:none;padding:11px 22px;font-size:15px"></button></div>
+</div></div>
+<script>
+(function(){
+var TOKEN=new URLSearchParams(location.search).get("t")||"";
+var T={
+ tr:{sub:"EC27 Gameplay Studio by Emre Cakir \u00b7 Kurulum", h1:"Sider klas\u00f6r\u00fc", browse:"G\u00f6zat\u2026", hInfo:"Veriler nerede? Bir \u015fey se\u00e7mem gerekir mi?", infoD:"Hay\u0131r, her \u015fey otomatik. Oyundaki EC27 modu ar\u015fiv klas\u00f6r\u00fcn\u00fc kendisi olu\u015fturur ve Master Lig\u2019e girince kariyer verisini buraya yazar. FLMarkt kariyer bilgilerini hep bu klas\u00f6rden okur. Yeni bir Master Lig ba\u015flat\u0131rsan EC27 onu yeni kariyer olarak kendili\u011finden tan\u0131r.", infoF:"FLMarkt bir g\u00fcn dosya sorarsa (Dosya a\u00e7): bu klas\u00f6rdeki matches_SEZON.json ve season_SEZON.json dosyalar\u0131n\u0131 se\u00e7 (\u00f6rn. matches_2027_28.json). En yeni sezon g\u00fcncel oland\u0131r.",  fmT:"Klas\u00f6r se\u00e7 (i\u00e7inde sider.ini olan klas\u00f6r)", fmUp:"\u2191 Yukar\u0131", fmDr:"S\u00fcr\u00fcc\u00fcler", fmPick:"Bu klas\u00f6r\u00fc se\u00e7", fmCancel:"Vazge\u00e7", fmEmpty:"(alt klas\u00f6r yok)", fmBd:"sider.ini var", fmFound:"\u2713 Bu klas\u00f6rde sider.ini var - se\u00e7ebilirsin", fmHint:"\u0130pucu: SiderAddons klas\u00f6r\u00fcn\u00fc bul; yan\u0131nda ye\u015fil \u201csider.ini var\u201d rozeti g\u00f6r\u00fcnecek.", ph:"i\u00e7inde sider.ini olan klas\u00f6r (genelde SiderAddons)",
+  h2:"Ne kurulsun?", tMod:"EC27 Gameplay modu", dMod:"Tempo + hakem + ger\u00e7ek\u00e7i skor + otomatik Master Lig ar\u015fivi. Tek mod dosyas\u0131; eski ayr\u0131 modlar kapat\u0131l\u0131r, hi\u00e7bir \u015fey silinmez.",
+  tStudio:"EC27 Gameplay Studio", dStudio:"Kontrol paneli: haz\u0131r ayarlar, hakem, ar\u015fiv g\u00f6r\u00fcnt\u00fcleyici. Python kurmana gerek yok; kendi k\u00fc\u00e7\u00fck Python'u yan\u0131nda gelir.",
+  tFlm:"FLMarkt", dFlm:"Kariyer, transfer ve sezon istatistik uygulamas\u0131. Oyun klas\u00f6r\u00fcn\u00fcn yan\u0131na kurulur; EC27 ar\u015fiv verisini kendisi okur. Studio'dan \"FLMarkt Open\" ile a\u00e7\u0131l\u0131r.", openF:"FLMarkt'\u0131 a\u00e7", stF:"FLMarkt kurulu",
+  tLink:"Masa\u00fcst\u00fc k\u0131sayollar\u0131", dLink:"Studio ve FLMarkt'\u0131 tek t\u0131kla a\u00e7mak i\u00e7in.", tLang:"Oyun i\u00e7i dil", dLang:"Overlay dili. Oyunda NUM/ tu\u015fuyla de\u011fi\u015ftirilir.",
+  install:"INSTALL / KUR", uninstall:"Uninstall / Kald\u0131r",
+  ok:"Sider klas\u00f6r\u00fc bulundu", bad:"Bu klas\u00f6rde sider.ini yok", inst:"EC27 kurulu", notinst:"EC27 hen\u00fcz kurulu de\u011fil", stud:"Studio kurulu",
+  busyI:"Kuruluyor\u2026", busyU:"Kald\u0131r\u0131l\u0131yor\u2026", doneI:"Kurulum tamam!", doneID:"Oyunu (yeniden) ba\u015flat. Overlay'de NUM1/NUM3 ile sayfalar aras\u0131nda gez. Master Lig'e girince ar\u015fiv kendili\u011finden ba\u015flar.",
+  doneU:"Kald\u0131rma tamam.", doneUD:"Eski dosyalar geri y\u00fcklendi; hi\u00e7bir dosyan silinmedi (yedekler EC27_Backup klas\u00f6r\u00fcnde).",
+  openS:"Studio'yu a\u00e7", close:"Kapat", err:"Bir sorun \u00e7\u0131kt\u0131", confirmU:"EC27 kald\u0131r\u0131ls\u0131n m\u0131? Kurulumdan \u00f6nceki dosyalar geri y\u00fcklenir.",
+  foot:"Oyunu kapat\u0131p kurman \u00f6nerilir. Gereksinim: Sider 7.4.1. Ar\u015fiv oyun belle\u011fini yaln\u0131zca okur; Master Lig kayd\u0131na dokunmaz.<br>Geli\u015ftirme ortakl\u0131\u011f\u0131: Claude (Anthropic) \u00b7 Proje sahibi: Emre \u00c7ak\u0131r \u00b7 Sider: juce"},
+ en:{sub:"EC27 Gameplay Studio by Emre Cakir \u00b7 Installer", h1:"Sider folder", browse:"Browse\u2026", hInfo:"Where is the data? Do I have to pick anything?", infoD:"No, it is all automatic. The EC27 mod in the game creates the archive folder itself and writes your career data there once you enter a Master League. FLMarkt always reads the career data from this folder. If you start a new Master League, EC27 recognises it as a new career by itself.", infoF:"If FLMarkt ever asks for a file (Open file): pick matches_SEASON.json and season_SEASON.json from this folder (e.g. matches_2027_28.json). The newest season is the current one.",  fmT:"Choose folder (the one that contains sider.ini)", fmUp:"\u2191 Up", fmDr:"Drives", fmPick:"Select this folder", fmCancel:"Cancel", fmEmpty:"(no subfolders)", fmBd:"sider.ini found", fmFound:"\u2713 sider.ini is in this folder - you can select it", fmHint:"Tip: find your SiderAddons folder; a green \u201csider.ini found\u201d badge appears next to it.", ph:"the folder that contains sider.ini (usually SiderAddons)",
+  h2:"What to install", tMod:"EC27 Gameplay mod", dMod:"Tempo + referee + realistic score + automatic Master League archive. One mod file; the old separate mods are switched off, nothing is deleted.",
+  tStudio:"EC27 Gameplay Studio", dStudio:"Control panel: presets, referee, archive viewer. No Python needed; it brings its own small private Python.",
+  tFlm:"FLMarkt", dFlm:"Career, transfers and season stats app. Installed next to the game folder; it reads the EC27 archive data by itself. Opens from the Studio with \"FLMarkt Open\".", openF:"Open FLMarkt", stF:"FLMarkt installed",
+  tLink:"Desktop shortcuts", dLink:"Open the Studio and FLMarkt with one click.", tLang:"In-game language", dLang:"Overlay language. Switch in game with the NUM/ key.",
+  install:"INSTALL", uninstall:"Uninstall",
+  ok:"Sider folder found", bad:"No sider.ini in this folder", inst:"EC27 is installed", notinst:"EC27 is not installed yet", stud:"Studio installed",
+  busyI:"Installing\u2026", busyU:"Removing\u2026", doneI:"Installation complete!", doneID:"Start the game. In the overlay use NUM1/NUM3 to switch pages. The archive starts by itself when you enter a Master League.",
+  doneU:"Uninstall complete.", doneUD:"Your previous files are restored; nothing was deleted (backups live in EC27_Backup).",
+  openS:"Open Studio", close:"Close", err:"Something went wrong", confirmU:"Uninstall EC27? Your files from before the installation are restored.",
+  foot:"Close the game before installing. Requires Sider 7.4.1. The archive only reads game memory; it never touches your Master League save.<br>Development partner: Claude (Anthropic) \u00b7 Project owner: Emre \u00c7ak\u0131r \u00b7 Sider by juce"}
+};
+var $=function(i){return document.getElementById(i)};
+var L="en", S=null, busy=false, pingFails=0;
+function api(p,b){
+  return fetch(p,{method:"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify(b||{})}).then(function(r){return r.json()});
+}
+function apply(){
+  var t=T[L];
+  $("sub").textContent=t.sub; $("h1").textContent=t.h1; $("bBrowse").textContent=t.browse; $("dir").placeholder=t.ph;
+  $("h2").textContent=t.h2; $("hInfo").textContent=t.hInfo; $("infoD").textContent=t.infoD; $("infoF").textContent=t.infoF; $("tMod").textContent=t.tMod; $("dMod").textContent=t.dMod; $("tStudio").textContent=t.tStudio; $("dStudio").textContent=t.dStudio;
+  $("tFlm").textContent=t.tFlm; $("dFlm").textContent=t.dFlm; $("bFlm").textContent=t.openF; $("tLink").textContent=t.tLink; $("dLink").textContent=t.dLink; $("tLang").textContent=t.tLang; $("dLang").textContent=t.dLang;
+  $("lInstall").textContent=busy?(t.busyI):t.install; $("bUninstall").textContent=t.uninstall; $("foot").innerHTML=t.foot; $("bClose").textContent=t.close; $("bStudio").textContent=t.openS;
+  Array.prototype.forEach.call($("uilang").children,function(b){b.className=(b.getAttribute("data-l")===L)?"on":""});
+  chips();
+}
+function chips(){
+  var t=T[L],h="";
+  if(S){
+    if(S.valid){ h+='<span class="chip ok">\u2713 '+t.ok+'</span> '; h+= S.installed?'<span class="chip info">'+t.inst+'</span> ':'<span class="chip info">'+t.notinst+'</span> '; if(S.studio) h+='<span class="chip info">'+t.stud+'</span> '; if(S.flmarkt) h+='<span class="chip info">'+t.stF+'</span>'; }
+    else h='<span class="chip bad">\u2717 '+t.bad+'</span>';
+  }
+  $("chip").innerHTML=h;
+  var ok=S&&S.valid&&!busy;
+  $("bInstall").disabled=!ok; $("bUninstall").disabled=!(ok&&(S.installed||S.studio||S.flmarkt));
+  $("oStudio").disabled=false;
+}
+function setState(s){ S=s; $("infoPath").textContent=(s.folder?s.folder.replace(/[\\\/]+$/,"")+"\\content\\world-archive":""); if(document.activeElement!==$("dir")) $("dir").value=s.folder||""; chips(); }
+function check(){ return api("/api/check",{dir:$("dir").value.trim()}).then(setState); }
+function showLog(a){ var l=$("log"); l.style.display="block"; l.textContent=(a||[]).join("\n"); l.scrollTop=l.scrollHeight; }
+function finish(ok,title,desc,st){
+  var d=$("done"); d.style.display="block"; d.className="done"+(ok?"":" err");
+  $("doneT").textContent=title; $("doneD").textContent=desc;
+  $("bStudio").style.display=(ok&&st&&st.studio&&title===T[L].doneI)?"inline-block":"none";
+  $("bFlm").style.display=(ok&&st&&st.flmarkt&&title===T[L].doneI)?"inline-block":"none";
+  window.scrollTo(0,0);
+}
+function run(kind){
+  if(busy) return;
+  var t=T[L];
+  if(kind==="u" && !confirm(t.confirmU)) return;
+  busy=true; $("bInstall").classList.add("busy"); apply();
+  var body={dir:$("dir").value.trim(),studio:$("oStudio").checked,flmarkt:$("oFlm").checked,shortcut:$("oLink").checked,lang:$("lang").value};
+  if(kind==="u"){ body.studio=true; body.flmarkt=true; }
+  api(kind==="i"?"/api/install":"/api/uninstall",body).then(function(r){
+    busy=false; $("bInstall").classList.remove("busy");
+    showLog(r.log);
+    if(r.ok){ if(r.state) S=r.state; finish(true,kind==="i"?t.doneI:t.doneU,kind==="i"?t.doneID:t.doneUD,S); }
+    else finish(false,t.err,r.error||"");
+    apply(); if(r.state) setState(r.state);
+  }).catch(function(e){ busy=false; $("bInstall").classList.remove("busy"); finish(false,t.err,String(e)); apply(); });
+}
+$("bInstall").onclick=function(){run("i")};
+$("bUninstall").onclick=function(){run("u")};
+
+var fmCur="";
+function esc(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function fmLoad(path){
+  var t=T[L];
+  api("/api/ls",{path:path}).then(function(r){
+    fmCur=r.cur||""; $("fmPath").value=fmCur;
+    var h="";
+    (r.dirs||[]).forEach(function(d,i){ h+='<div class="fi" data-i="'+i+'"><span class="ic">'+(fmCur?'\ud83d\udcc1':'\ud83d\udcbe')+'</span><span class="nm">'+esc(d.n)+'</span>'+(d.s?'<span class="bd">'+t.fmBd+'</span>':'')+'</div>'; });
+    if(!h) h='<div class="fe">'+t.fmEmpty+'</div>';
+    $("fmList").innerHTML=h; $("fmList").scrollTop=0;
+    Array.prototype.forEach.call($("fmList").querySelectorAll(".fi"),function(el){ el.onclick=function(){ fmLoad(r.dirs[+el.getAttribute("data-i")].p); }; });
+    $("fmUp").disabled=!fmCur; $("fmUp").setAttribute("data-p",r.parent||"");
+    $("fmPick").disabled=!fmCur;
+    var m=$("fmMsg"); if(r.err){ m.className="msg"; m.textContent=r.err; } else if(r.hasSider){ m.className="msg ok"; m.textContent=t.fmFound; } else { m.className="msg"; m.textContent=t.fmHint; }
+  });
+}
+function fmOpen(){
+  var t=T[L];
+  $("fmT").textContent=t.fmT; $("fmUp").textContent=t.fmUp; $("fmDr").textContent=t.fmDr; $("fmPick").textContent=t.fmPick; $("fmCancel").textContent=t.fmCancel;
+  $("fm").className="modal on";
+  fmLoad($("dir").value.trim());
+}
+$("fmUp").onclick=function(){ fmLoad($("fmUp").getAttribute("data-p")||""); };
+$("fmDr").onclick=function(){ fmLoad(""); };
+$("fmCancel").onclick=function(){ $("fm").className="modal"; };
+$("fmPick").onclick=function(){ $("fm").className="modal"; $("dir").value=fmCur; check(); };
+$("fmPath").addEventListener("keydown",function(e){ if(e.key==="Enter") fmLoad($("fmPath").value.trim()); });
+$("bBrowse").onclick=fmOpen;
+
+$("dir").addEventListener("input",function(){ clearTimeout(window.__t); window.__t=setTimeout(check,350); });
+$("bStudio").onclick=function(){ api("/api/open_studio"); };
+$("bFlm").onclick=function(){ api("/api/open_flmarkt"); };
+$("bClose").onclick=function(){ api("/api/exit").then(function(){ window.close(); document.body.innerHTML='<div style="padding:60px;text-align:center;color:#9aa3d6">EC 27 Super Version</div>'; }); };
+Array.prototype.forEach.call($("uilang").children,function(b){ b.onclick=function(){ L=b.getAttribute("data-l"); apply(); }; });
+setInterval(function(){ api("/api/ping").then(function(){pingFails=0}).catch(function(){pingFails++}); },3000);
+api("/api/ping");
+api("/api/state").then(function(s){ L=(s.lang==="tr")?"tr":"en"; $("ver").textContent=s.version; document.title="EC 27 Super Version "+s.version+" - Installer"; $("lang").value=(L==="tr")?"tr":"en"; if(!s.flmarktBundled){ $("oFlm").checked=false; $("oFlm").disabled=true; } setState(s); apply(); });
+})();
+</script>
+</body>
+</html>
