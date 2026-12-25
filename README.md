@@ -7,3 +7,6 @@ lua.module = "ec27.lua"
 
 Credits:
 Emre Cakir.
+
+License:
+MIT - see [LICENSE](LICENSE). Free for everyone to use.

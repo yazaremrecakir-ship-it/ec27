@@ -33,4 +33,4 @@ Credit: **E.Cakir** (EmreCakir / FLMarkt)
 **EN:** Free for everyone to use. Greetings to the PES community. We are still PES fans, despite Konami :))
 
 ## License
-MIT - see [LICENSE](LICENSE).
+MIT - see [LICENSE](../LICENSE).
