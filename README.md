@@ -1,6 +1,8 @@
 # EC 27 SUPER VERSION 1.0
 ### EC27 Gameplay Studio by Emre Cakir
 
+**Download / İndir:** [EC27_Super_Version_1.0.zip – Releases](https://github.com/yazaremrecakir-ship-it/ec27/releases/latest) (full package: installer + module + Studio + FLMarkt, no Python needed / tam paket: kurucu + modül + Studio + FLMarkt, Python gerekmez)
+
 ## This repository / Bu depo
 
 | Path | What |
