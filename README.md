@@ -61,6 +61,12 @@ Command line (no window): `powershell -ExecutionPolicy Bypass -File EC27_Install
 | **FLMarkt** (`flmarkt\`) | Career, transfers and season statistics app. Reads the Master League archive EC27 writes. Installed next to the game folder |
 | **EC27 Gameplay Studio** (`studio\`) | Desktop control panel: presets, parameters, referee, language, archive viewer |
 
+## Compatibility / Uyumluluk
+
+**EN:** EC 27 Super Version is **not compatible with the LiveRoundGoals mod** (`LiveRoundGoals.lua`). Do not use them together: remove or disable LiveRoundGoals before installing.
+
+**TR:** EC 27 Super Version, **LiveRoundGoals modu (`LiveRoundGoals.lua`) ile uyumlu değildir**. İkisini birlikte kullanma: kurmadan önce LiveRoundGoals'ı kaldır ya da devre dışı bırak.
+
 ## Requirements / Gereksinimler
 
 - Football Life 2027 (PES 2021 based) with **Sider 7.4.1** and `luajit.ext.enabled = 1` in `sider.ini` (the installer sets it).
